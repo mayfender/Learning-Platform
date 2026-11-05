@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้อยละคืออะไร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#F2F7F3; --surface:#FFFFFF; --surface2:#F6F9F7; --ink:#1F2B27; --ink2:#5A6B65; --line:#D9E3DD;
+  --accent:#FF7A45; --accent-d:#E4602B; --accent-soft:#FFEDE3;
+  --teal:#2F9E8F; --teal-soft:#E0F2EF;
+  --blue:#4C86C6; --green:#3FA37A;
+  --cell-empty:#E2E9E5; --cell-edge:#D0DBD5;
+  --shadow:0 1px 2px rgba(20,40,30,.06),0 8px 24px rgba(20,40,30,.07);
+  --font-h:'Kodchasan','Noto Sans Thai',sans-serif;
+  --font-b:'Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111615; --surface:#1A2120; --surface2:#212A28; --ink:#EAF1EE; --ink2:#A3B4AD; --line:#2E3A36;
+    --accent-soft:#3A241B; --teal-soft:#15302C; --cell-empty:#2A3431; --cell-edge:#36423E;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:17px;line-height:1.6;min-height:100vh;-webkit-text-size-adjust:100%}
+button{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--teal)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:860px;margin:0 auto}
+.top .back{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;text-decoration:none;color:var(--ink2);font-size:28px;line-height:1;background:var(--surface);box-shadow:var(--shadow)}
+.top h1{font-family:var(--font-h);font-size:19px;font-weight:600;margin:0;line-height:1.2}
+.top .sect{font-size:14px;color:var(--ink2)}
+.prog{display:flex;gap:5px;max-width:860px;margin:0 auto;padding:0 16px 8px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.done{background:var(--teal)}
+.prog i.cur{background:var(--accent)}
+.stage{max-width:860px;margin:0 auto;padding:6px 16px 24px}
+.screen{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:20px 18px 22px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-family:var(--font-h);font-weight:600;font-size:24px;line-height:1.3;margin:0 0 6px}
+h3{font-family:var(--font-h);font-weight:600;font-size:19px;margin:18px 0 6px}
+p{margin:8px 0}
+.lead{color:var(--ink2);margin:0 0 14px}
+.big{font-family:var(--font-h);font-weight:700;font-size:34px;line-height:1.25;margin:4px 0 10px}
+.prompt{font-size:20px;font-weight:500;margin:6px 0 14px;line-height:1.55}
+.prompt b,.rule b{color:var(--accent-d);font-weight:600}
+.rule{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin:16px 0;border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.rule p{margin:4px 0}
+.btn{min-height:52px;min-width:52px;padding:12px 24px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;font-size:18px;cursor:pointer;transition:transform .12s,background .15s,opacity .15s}
+.btn:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--accent-d)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.small{min-height:48px;font-size:16px;padding:8px 16px}
+.btn:focus-visible,.choice:focus-visible,.key:focus-visible,.field:focus-visible,.bar-head:focus-visible,.card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.center{text-align:center}
+.fb{border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:17px;border:1.5px solid var(--line);background:var(--surface2)}
+.fb[hidden]{display:none}
+.fb.ok{background:var(--teal-soft);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
+.fb.info{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.fb.neutral{background:var(--surface2);text-align:center;font-weight:600}
+.fb.sol{background:var(--surface2)}
+.fb p{margin:3px 0}
+.hint{background:var(--surface2);border:1.5px dashed var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:16px}
+.dots{display:flex;gap:6px;margin:0 0 8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--teal)}
+.dots i.cur{background:var(--accent);transform:scale(1.2)}
+.qgrid{display:grid;gap:14px}
+@media (min-width:760px){.qgrid.has-pic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+
+/* ---- แผ่นร้อย ---- */
+.hgrid{width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:5px;user-select:none;-webkit-user-select:none;position:relative}
+.hgrid.interactive .cells{touch-action:pan-y;cursor:pointer}
+.bar{display:flex;align-items:stretch;gap:6px;position:relative}
+.bar-head{flex:0 0 48px;min-width:48px;padding:0;border-radius:10px;background:var(--surface2);border:1.5px solid var(--line);cursor:pointer;display:grid;place-items:center;color:var(--ink2);transition:background .15s}
+.bar-head::before{content:"";width:22px;height:8px;border-radius:3px;background:currentColor;opacity:.55}
+.bar-head:hover{background:var(--accent-soft)}
+.cells{flex:1;min-width:0;display:flex;gap:3px;padding:3px;background:var(--surface2);border:1.5px solid var(--line);border-radius:10px}
+.cell{flex:1 1 0;min-width:0;aspect-ratio:1;align-self:flex-start;border-radius:5px;background:var(--cell-empty);box-shadow:inset 0 0 0 1px var(--cell-edge);transition:background .2s,box-shadow .2s}
+.cell:nth-child(6){margin-left:7px}
+.cell.s1{background:linear-gradient(180deg,#FF9568,#F26B34);box-shadow:inset 0 0 0 1px rgba(150,55,15,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.cell.s2{background:linear-gradient(180deg,#75A9DD,#4A83C4);box-shadow:inset 0 0 0 1px rgba(30,70,120,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+.cell.s3{background:linear-gradient(180deg,#5DC79E,#39A074);box-shadow:inset 0 0 0 1px rgba(20,90,60,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+.cell.pulse{animation:pulse 1.1s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 0 1px var(--cell-edge),0 0 0 0 rgba(47,158,143,0)}50%{box-shadow:inset 0 0 0 2px var(--teal),0 0 0 3px rgba(47,158,143,.35)}}
+.bar.hl .cells{border-color:var(--teal);background:var(--teal-soft)}
+.drop{animation:drop .42s cubic-bezier(.2,.8,.3,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+.hgrid.locked{pointer-events:none}
+.hgrid.mini{max-width:170px;gap:3px}
+.hgrid.mini .cells{padding:2px;gap:1px;border-radius:6px;border-width:1px}
+.hgrid.mini .cell{border-radius:2px}
+.hgrid.mini .cell:nth-child(6){margin-left:3px}
+.bc{flex:0 0 22px;font-size:11px;line-height:1;align-self:center;text-align:right;color:var(--teal);font-weight:600}
+.pic{margin:4px 0 4px}
+.pic:empty{display:none}
+.pic .hgrid:not(.interactive):not(.mini){width:min(100%,340px,46vh);min-width:210px}
+.pic.ghost{border:2px dashed var(--line);border-radius:14px;padding:10px}
+.picbody.faded{opacity:0;transition:opacity .7s ease;pointer-events:none}
+.pcap{text-align:center;color:var(--ink2);font-size:15px;margin-top:6px}
+.live{text-align:center;font-size:20px;margin:12px 0 4px;min-height:34px}
+.live b{font-family:var(--font-h);color:var(--accent-d);font-size:26px}
+.stackcap{text-align:center;font-family:var(--font-h);font-size:22px;font-weight:600;min-height:36px;margin:12px 0 0}
+.wholebar{width:100%;max-width:440px;margin:6px auto}
+.wb-fill{background:linear-gradient(180deg,#FF9568,#F26B34);color:#fff;font-weight:600;border-radius:12px;padding:14px 16px;text-align:center;font-size:18px}
+.wb-scale{display:flex;justify-content:space-between;color:var(--ink2);font-size:14px;margin-top:4px}
+.bond{max-width:230px;margin:10px auto}
+.bond svg{width:100%;height:auto;display:block}
+.bond line{stroke:var(--ink2);stroke-width:2}
+.bond circle{stroke-width:2.5}
+.bond .bt{fill:var(--surface);stroke:var(--ink)}
+.bond .ba{fill:var(--accent-soft);stroke:var(--accent)}
+.bond .bb{fill:var(--cell-empty);stroke:var(--ink2)}
+.bond text{font-family:var(--font-h);font-weight:600;font-size:22px;text-anchor:middle;fill:var(--ink)}
+
+/* ---- เศษส่วน ---- */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .2em;font-weight:600}
+.frac>span:first-child{padding:0 .3em .06em;border-bottom:2px solid currentColor}
+.frac>span:last-child{padding:.06em .3em 0}
+.box{display:inline-block;width:1.05em;height:1.05em;border:2px dashed var(--accent);border-radius:4px;vertical-align:middle}
+
+/* ---- ตัวเลือก / แป้นตัวเลข ---- */
+.choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.choice{min-height:56px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);font-size:20px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.choice.picked{border-color:var(--accent);background:var(--accent-soft)}
+.choice:disabled{opacity:.5;cursor:not-allowed}
+.fields{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.field{min-width:110px;min-height:64px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:1 1 110px}
+.field.act{border-color:var(--accent);background:var(--accent-soft)}
+.field .fl{font-size:14px;color:var(--ink2);line-height:1.2}
+.field .fv{font-family:var(--font-h);font-size:30px;font-weight:600;line-height:1.2;min-height:36px}
+.field.act .fv:empty::after{content:"";display:inline-block;width:2px;height:28px;background:var(--accent);vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px}
+.key{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface2);font-size:24px;font-weight:600;cursor:pointer;font-family:var(--font-h)}
+.key:hover{background:var(--accent-soft)}
+.key:active{transform:scale(.97)}
+.key.ok{background:var(--accent);border-color:var(--accent);color:#fff;font-size:18px;font-family:var(--font-b)}
+.key:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---- เกมจับคู่ ---- */
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:10px 0}
+.sheet{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dzone{width:100%;min-height:150px;border:2px dashed var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:stretch;background:var(--surface2);transition:border-color .15s,background .15s;cursor:pointer}
+.dzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.tray{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;padding:12px;background:var(--surface2);border-radius:14px;min-height:72px}
+.card{min-width:84px;min-height:52px;padding:6px 14px;border-radius:12px;background:var(--surface);border:2px solid var(--line);box-shadow:0 2px 0 var(--line);font-size:19px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.card.sel{border-color:var(--accent);background:var(--accent-soft)}
+.card.lifting{opacity:.3}
+.card.placed{cursor:default;border-color:var(--teal);background:var(--teal-soft);box-shadow:none}
+.card.dim{opacity:.55}
+.card.alt{border-style:dashed;border-color:var(--ink2)}
+.ghostcard{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+
+/* ---- ส่วนอื่น ---- */
+.twin{display:grid;gap:14px}
+@media (min-width:900px){.twin{grid-template-columns:1fr 1fr}}
+.puz{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:10px 0}
+.puz .pz{text-align:center}
+.puz .pz .lbl{font-family:var(--font-h);font-size:20px;font-weight:600;margin-bottom:4px}
+.puz .pz .tot{min-height:28px;font-weight:600;color:var(--teal);margin-top:4px}
+ul.clean{margin:6px 0;padding-left:22px}
+ul.clean li{margin:4px 0}
+.dadbox{background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:16px}
+textarea{width:100%;min-height:80px;border-radius:12px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px;font-family:inherit;font-size:16px}
+.dad{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:15px}
+.dad summary{cursor:pointer;display:inline-block;padding:12px 16px;min-height:48px;color:var(--ink2);border-radius:12px;list-style:none}
+.dad summary::-webkit-details-marker{display:none}
+.dad[open] summary{background:var(--surface);box-shadow:var(--shadow)}
+.dad .inner{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-top:8px}
+.dad h4{font-family:var(--font-h);margin:14px 0 4px;font-size:16px}
+.dad .row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.dad .row button{min-height:48px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);cursor:pointer}
+.dad .row button:hover{border-color:var(--accent)}
+.dad table{border-collapse:collapse;font-size:14px}
+.dad td,.dad th{border:1px solid var(--line);padding:3px 8px;text-align:left}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (max-width:420px){
+  body{font-size:16px}
+  .screen{padding:16px 14px 18px;border-radius:16px}
+  .prompt{font-size:19px}
+  h2{font-size:22px}
+  .big{font-size:29px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html" aria-label="กลับหน้ารวมเรื่องร้อยละ">&#8249;</a>
+  <div><h1>ร้อยละคืออะไร</h1><div class="sect" id="sect"></div></div>
+</header>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<main id="stage" class="stage"><div class="screen"><p>กำลังโหลด...</p></div></main>
+<noscript><p style="padding:16px">หน้านี้ต้องเปิด JavaScript</p></noscript>
+<details class="dad" id="dad">
+  <summary>สำหรับพ่อ</summary>
+  <div class="inner" id="dadBody"></div>
+</details>
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   PCT-01 ร้อยละคืออะไร  (lessonVersion 1)
+   หน้าเดียว ไม่มี library ภายนอก (ใช้เฉพาะฟอนต์ Google Fonts)
+   ข้อมูลของลูกเก็บใน localStorage เท่านั้น ไม่ส่งออกนอกเครื่อง
+   ============================================================ */
+var LESSON_ID = 'PCT-01', LESSON_VERSION = 1, TOPIC = 'percent', PAGE = '01', KEY = 'lp:percent:01';
+var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- helpers ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+  }
+  for (var i = 2; i < arguments.length; i++) {
+    var c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)) c.forEach(function (x) { if (x != null && x !== false) el.append(x.nodeType ? x : document.createTextNode(x)); });
+    else el.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return el;
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function median(a) {
+  if (!a.length) return null;
+  var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function fmt(s) {
+  return String(s).replace(/(\d+|□)\/(\d+)/g, function (m, a, b) {
+    return '<span class="frac"><span>' + (a === '□' ? '<i class="box"></i>' : a) + '</span><span>' + b + '</span></span>';
+  });
+}
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function thaiDate(d) { try { return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ymd(d); } }
+function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+function sameArr(a, b) { return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); }
+
+/* ---------- ข้อมูลที่เก็บ (localStorage) ---------- */
+function newData() {
+  return {
+    lessonId: LESSON_ID, lessonVersion: LESSON_VERSION, topic: TOPIC, page: PAGE,
+    sessions: [], items: [], setSummaries: [], basecheck: null,
+    kumon: { stage: 0, perfectInStage: 0, streak: 0, best: 0, finalPerfectDays: [], hidden: false, rounds: 0 },
+    review: { passCount: 0, next: null }
+  };
+}
+var data = (function () {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var d = JSON.parse(raw); if (d && d.lessonId === LESSON_ID) return Object.assign(newData(), d); }
+  } catch (e) { /* เขียน/อ่านไม่ได้ ใช้ในหน่วยความจำต่อ */ }
+  return newData();
+})();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ไม่ทำให้หน้าพัง */ } }
+var session = {
+  sessionId: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+  startedAt: new Date().toISOString(), endedAt: null, part: 'part1', route: 'normal',
+  completed: false, reachedStage: null, skips: [], prep: null, talk: null, talkNote: '',
+  recommendation: null, choice: null, emphasis: [],
+  screen: { w: window.innerWidth, h: window.innerHeight }, userAgent: navigator.userAgent
+};
+data.sessions.push(session); save();
+function touchSession() { session.endedAt = new Date().toISOString(); save(); }
+
+/* เวลาเงียบ: ไม่แสดงให้ลูกเห็น */
+var timers = new Set();
+document.addEventListener('visibilitychange', function () { if (document.hidden) timers.forEach(function (t) { t.valid = false; }); });
+function startTimer() { var t = { t0: performance.now(), valid: !document.hidden }; timers.add(t); return t; }
+function stopTimer(t) { timers.delete(t); return { ms: Math.round(performance.now() - t.t0), valid: t.valid }; }
+
+/* ---------- โครงควบคุมหน้าจอ ---------- */
+function SkipSignal() { this.name = 'SkipSignal'; }
+function CancelSignal() { this.name = 'CancelSignal'; }
+var stageEl = $('#stage'), cur = null, curGroup = null, pendingJump = null;
+function runCleanups(e) { (e.cleanup || []).splice(0).forEach(function (f) { try { f(); } catch (x) { /* */ } }); }
+function screen(fn) {
+  if (pendingJump != null) return Promise.reject(new CancelSignal());
+  if (cur) runCleanups(cur);
+  var host = h('div', { class: 'screen' });
+  stageEl.replaceChildren(host);
+  window.scrollTo(0, 0);
+  return new Promise(function (resolve, reject) {
+    var entry = { reject: reject, cleanup: [], host: host };
+    cur = entry;
+    Promise.resolve().then(function () { return fn(host, entry); }).then(function (v) {
+      if (cur === entry) cur = null; runCleanups(entry); resolve(v);
+    }, function (e) {
+      if (cur === entry) cur = null; runCleanups(entry); reject(e);
+    });
+  });
+}
+function wait(host, ms) {
+  return sleep(ms).then(function () { if (!host.isConnected) throw new CancelSignal(); });
+}
+function group(id, label, fn) {
+  curGroup = { id: id, label: label }; refreshDad();
+  return fn().catch(function (e) {
+    if (e instanceof SkipSignal) { session.skips.push({ group: id, at: new Date().toISOString() }); touchSession(); return { skipped: true }; }
+    throw e;
+  }).then(function (v) { curGroup = null; refreshDad(); return v; }, function (e) { curGroup = null; refreshDad(); throw e; });
+}
+function skipCurrent() { if (cur && curGroup) { var e = cur; runCleanups(e); e.reject(new SkipSignal()); } }
+function jumpTo(i) { pendingJump = i; if (cur) { var e = cur; runCleanups(e); e.reject(new CancelSignal()); } }
+function button(text, cls, onclick) { return h('button', { type: 'button', class: 'btn ' + (cls || ''), onclick: onclick }, text); }
+function nextOnce(host, label, cls) {
+  return new Promise(function (resolve) {
+    var done = false;
+    var b = button(label || 'ต่อไป', cls || '', function () { if (done) return; done = true; b.disabled = true; resolve(); });
+    host.append(h('div', { class: 'acts' }, b));
+  });
+}
+function dots(i, n) {
+  var d = h('div', { class: 'dots', 'aria-hidden': 'true' });
+  for (var k = 0; k < n; k++) d.append(h('i', { class: k < i ? 'on' : (k === i ? 'cur' : '') }));
+  return d;
+}
+
+/* ============================================================
+   แผ่นร้อย (10 แท่ง x 10 ช่อง, เส้นแบ่ง 5|5)
+   ============================================================ */
+function buildGrid(o) {
+  o = o || {};
+  var interactive = !!o.interactive;
+  var state = new Array(100).fill(0), cells = [], bars = [], taps = 0, barTaps = 0, locked = false, onChange = o.onChange || null;
+  var el = h('div', { class: 'hgrid' + (o.mini ? ' mini' : '') + (interactive ? ' interactive' : '') });
+  for (var b = 0; b < 10; b++) {
+    var bar = h('div', { class: 'bar' });
+    if (interactive) bar.append(h('button', { type: 'button', class: 'bar-head', 'data-b': b, 'aria-label': 'ระบายทั้งแท่งที่ ' + (b + 1) }));
+    var row = h('div', { class: 'cells' });
+    for (var c = 0; c < 10; c++) { var cell = h('i', { class: 'cell', 'data-i': b * 10 + c }); cells.push(cell); row.append(cell); }
+    bar.append(row); bars.push(bar); el.append(bar);
+  }
+  function paint(i, v) { state[i] = v; cells[i].className = 'cell' + (v ? ' s' + v : ''); }
+  function fire() { if (onChange) onChange(); }
+  if (interactive) {
+    var dragMode = null, lastIdx = -1;
+    el.addEventListener('pointerdown', function (e) {
+      if (locked) return;
+      var c = e.target.closest ? e.target.closest('.cell') : null;
+      if (!c) return;
+      var i = +c.dataset.i; dragMode = state[i] ? 0 : 1; taps++; paint(i, dragMode); lastIdx = i; fire();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (dragMode === null || locked) return;
+      if (e.pointerType === 'mouse' && e.buttons !== 1) { dragMode = null; return; }
+      var t = document.elementFromPoint(e.clientX, e.clientY);
+      var c = t && t.closest ? t.closest('.cell') : null;
+      if (!c || !el.contains(c)) return;
+      var i = +c.dataset.i; if (i === lastIdx) return; lastIdx = i;
+      if (state[i] !== dragMode) { paint(i, dragMode); fire(); }
+    });
+    var end = function () { dragMode = null; lastIdx = -1; };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('click', function (e) {
+      if (locked) return;
+      var hd = e.target.closest ? e.target.closest('.bar-head') : null;
+      if (!hd) return;
+      var base = +hd.dataset.b * 10, all = range(10).every(function (k) { return state[base + k]; });
+      for (var k = 0; k < 10; k++) paint(base + k, all ? 0 : 1);
+      barTaps++; fire();
+    });
+  }
+  var api = {
+    el: el, cells: cells, bars: bars, state: state,
+    setState: function (arr) { for (var i = 0; i < 100; i++) paint(i, arr[i] || 0); },
+    setPainted: function (n, v) { for (var i = 0; i < 100; i++) paint(i, i < n ? (v || 1) : 0); },
+    count: function (v) { return state.filter(function (x) { return v == null ? x > 0 : x === v; }).length; },
+    lock: function () { locked = true; el.classList.add('locked'); },
+    unlock: function () { locked = false; el.classList.remove('locked'); },
+    stats: function () { return { taps: taps, barTaps: barTaps }; },
+    setOnChange: function (f) { onChange = f; },
+    highlight: function (idx) {
+      cells.forEach(function (c) { c.classList.remove('pulse'); });
+      idx.forEach(function (i) { cells[i].classList.add('pulse'); });
+      setTimeout(function () { cells.forEach(function (c) { c.classList.remove('pulse'); }); }, 3600);
+    },
+    hlBar: function (b, on) { bars[b].classList.toggle('hl', on); },
+    setBarLabel: function (b, text) {
+      var s = bars[b].querySelector('.bc');
+      if (!s) { s = h('span', { class: 'bc' }); bars[b].append(s); }
+      s.textContent = text;
+    }
+  };
+  return api;
+}
+function wholeBar(label) {
+  return h('div', { class: 'wholebar' },
+    h('div', { class: 'wb-fill', text: label }),
+    h('div', { class: 'wb-scale' }, h('span', { text: '0%' }), h('span', { text: '100%' })));
+}
+function bond(total, a, b) {
+  return h('div', {
+    class: 'bond',
+    html: '<svg viewBox="0 0 220 135" role="img" aria-label="' + total + ' = ' + a + ' + ' + b + '">' +
+      '<line x1="110" y1="45" x2="55" y2="92"/><line x1="110" y1="45" x2="165" y2="92"/>' +
+      '<circle class="bt" cx="110" cy="30" r="27"/><circle class="ba" cx="55" cy="100" r="27"/><circle class="bb" cx="165" cy="100" r="27"/>' +
+      '<text x="110" y="38">' + total + '</text><text x="55" y="108">' + a + '</text><text x="165" y="108">' + b + '</text></svg>'
+  });
+}
+function makePic(spec) {
+  if (spec.kind === 'whole') return h('div', { class: 'picbody' }, wholeBar(spec.label));
+  if (spec.kind === 'bond') return h('div', { class: 'picbody' }, bond(spec.total, spec.a, spec.b));
+  var g = buildGrid({ mini: spec.mini });
+  if (spec.states) g.setState(spec.states); else g.setPainted(spec.n);
+  var w = h('div', { class: 'picbody' }, g.el, spec.caption ? h('div', { class: 'pcap', html: fmt(spec.caption) }) : null);
+  w.grid = g; return w;
+}
+function chunkText(n) {
+  var k = Math.floor(n / 10), r = n % 10;
+  if (k > 0 && r > 0) return k + ' แท่ง = ' + (k * 10) + ', อีก ' + r + ' ช่อง → ' + n;
+  if (k > 0) return k + ' แท่ง = ' + n;
+  return r + ' ช่อง → ' + n;
+}
+
+/* ============================================================
+   ตัวรับคำตอบ: แป้นตัวเลขบนจอ / ปุ่มเลือก
+   ============================================================ */
+function numPad(container, fields, box) {
+  return new Promise(function (resolve) {
+    var active = 0, vals = fields.map(function () { return ''; }), finished = false, dispEls = [];
+    var fieldsBox = h('div', { class: 'fields' });
+    fields.forEach(function (f, i) {
+      var fv = h('span', { class: 'fv' });
+      var d = h('button', { type: 'button', class: 'field', onclick: function () { active = i; render(); } },
+        f.label ? h('span', { class: 'fl', text: f.label }) : null, fv, f.suffix ? h('span', { class: 'fl', html: f.suffix }) : null);
+      dispEls.push({ d: d, fv: fv }); fieldsBox.append(d);
+    });
+    var pad = h('div', { class: 'pad' });
+    var okBtn = h('button', { type: 'button', class: 'key ok', text: 'ตกลง', onclick: submit });
+    function render() {
+      dispEls.forEach(function (x, i) { x.fv.textContent = vals[i]; x.d.classList.toggle('act', i === active); });
+      okBtn.disabled = vals.some(function (v) { return v === ''; });
+    }
+    function press(ch) { if (finished) return; if (vals[active].length >= 3) return; if (vals[active] === '0') vals[active] = ''; vals[active] += ch; render(); }
+    function back() { if (finished) return; vals[active] = vals[active].slice(0, -1); render(); }
+    function submit() {
+      if (finished || okBtn.disabled) return;
+      finished = true; off(); pad.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      resolve({ values: vals.map(Number) });
+    }
+    '123456789'.split('').forEach(function (ch) { pad.append(h('button', { type: 'button', class: 'key', text: ch, onclick: function () { press(ch); } })); });
+    pad.append(h('button', { type: 'button', class: 'key', 'aria-label': 'ลบ', text: '⌫', onclick: back }));
+    pad.append(h('button', { type: 'button', class: 'key', text: '0', onclick: function () { press('0'); } }));
+    pad.append(okBtn);
+    function onKey(e) {
+      if (!box.isConnected) { off(); return; }
+      if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === 'Backspace') back();
+      else if (e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return; submit(); }
+      else if (e.key === 'Tab' && fields.length > 1) { e.preventDefault(); active = (active + 1) % fields.length; render(); }
+    }
+    function off() { document.removeEventListener('keydown', onKey); }
+    document.addEventListener('keydown', onKey);
+    if (cur) cur.cleanup.push(off);
+    container.replaceChildren(fieldsBox, pad); render();
+  });
+}
+function choiceInput(container, options, disabled) {
+  return new Promise(function (resolve) {
+    var done = false, wrap = h('div', { class: 'choices' });
+    options.forEach(function (o) {
+      var b = h('button', {
+        type: 'button', class: 'choice', html: fmt(o.label),
+        onclick: function () {
+          if (done) return; done = true; b.classList.add('picked');
+          wrap.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+          resolve({ opt: o });
+        }
+      });
+      if (disabled && disabled.has(o.label)) b.disabled = true;
+      wrap.append(b);
+    });
+    container.replaceChildren(wrap);
+  });
+}
+
+/* ============================================================
+   ตัวถามข้อ (ใช้ร่วมกันทุกช่วง)
+   q: itemId, section, activity, phase, type, numbers, prompt, pic, revealPic,
+      show('always'|'flash'|'request'|'none'), flashMs, peekMax,
+      fields[{label,suffix}] + correct[] | options[{label,correct,codes}],
+      classify(values)->codes, message(codes,ans)->html, solution()->html,
+      okMsg, mode('neutral'|'learn'), survey, maxTries, hints[], progress{i,n},
+      onWrong(codes), onCorrect(), nextLabel, header
+   ============================================================ */
+function ask(box, q) {
+  if (!box.isConnected) return Promise.reject(new CancelSignal());
+  box.replaceChildren();
+  var neutral = q.mode === 'neutral', maxTries = neutral || q.survey ? 1 : (q.maxTries || 2);
+  var rec = {
+    itemId: q.itemId, section: q.section || '', activity: q.activity || '', phase: q.phase || '', type: q.type || '',
+    numbers: q.numbers || {},
+    correctAnswer: q.options ? q.options.filter(function (o) { return o.correct; }).map(function (o) { return o.label; }) : (q.correct != null ? q.correct : null),
+    answers: [], firstTryCorrect: false, secondTryCorrect: false, solutionShown: false,
+    timeMs: null, timeValid: null, peeks: 0, requestedGrid: false, hintLevel: 0, extra: Object.assign({}, q.extra || {})
+  };
+  var pushed = false;
+  function commit() { if (!pushed) { pushed = true; rec.sessionId = session.sessionId; rec.at = new Date().toISOString(); data.items.push(rec); } touchSession(); }
+
+  if (q.header) box.append(q.header);
+  if (q.progress) box.append(dots(q.progress.i, q.progress.n));
+  box.append(h('div', { class: 'prompt', html: fmt(q.prompt) }));
+  var hasPic = !!q.pic;
+  var left = h('div'), right = h('div');
+  var picWrap = h('div', { class: 'pic' });
+  if (hasPic) left.append(picWrap);
+  var hintsBox = h('div'), inputBox = h('div'), fb = h('div', { class: 'fb', hidden: true, role: 'status' }), acts = h('div', { class: 'acts' });
+  right.append(inputBox, hintsBox, fb, acts);
+  var qg = h('div', { class: 'qgrid' }, right);
+  box.append(qg);
+  function ensureLeft() { if (hasPic && !left.parentNode) { qg.insertBefore(left, right); qg.classList.add('has-pic'); } }
+  if (!hasPic) { /* right เป็นคอลัมน์เดียว */ }
+
+  function setFb(html, kind) { fb.hidden = false; fb.className = 'fb ' + (kind || ''); fb.innerHTML = fmt(html); }
+  var picNode = null;
+  function showPic(spec) { ensureLeft(); picWrap.classList.remove('ghost'); picWrap.replaceChildren(); picNode = makePic(spec); picWrap.append(picNode); }
+  function fadePic() { if (picNode) picNode.classList.add('faded'); picWrap.classList.add('ghost'); }
+
+  var peeksLeft = q.peekMax == null ? 1 : q.peekMax, revealed = false, peekBtn = null, reqBtn = null, hintBtn = null;
+
+  return (function () {
+    if (q.show === 'always' && q.pic) { showPic(q.pic); revealed = !q.revealPic; return Promise.resolve(); }
+    if (q.show === 'flash' && q.pic) {
+      showPic(q.pic);
+      return wait(box, q.flashMs || 2000).then(fadePic);
+    }
+    return Promise.resolve();
+  })().then(function () {
+    var timer = startTimer();
+    if (q.show === 'flash' && q.pic && peeksLeft > 0) {
+      peekBtn = button('ขอดูอีกที', 'ghost small', function () {
+        if (peeksLeft <= 0 || revealed) return;
+        peeksLeft--; rec.peeks++; peekBtn.disabled = true;
+        picWrap.classList.remove('ghost'); picNode.classList.remove('faded');
+        wait(box, q.flashMs || 2000).then(function () { if (!revealed) fadePic(); if (peeksLeft > 0 && !revealed) peekBtn.disabled = false; else peekBtn.remove(); }).catch(function () { /* */ });
+      });
+      acts.append(peekBtn);
+    }
+    if (q.show === 'request' && q.pic) {
+      reqBtn = button(q.requestLabel || 'ขอแผ่นร้อย', 'ghost small', function () {
+        rec.requestedGrid = true; revealed = true; showPic(q.pic); reqBtn.remove();
+      });
+      acts.append(reqBtn);
+    }
+    if (q.hints && q.hints.length) {
+      hintBtn = button('คำใบ้', 'ghost small', function () { openHint(); });
+      acts.append(hintBtn);
+    }
+    function openHint() {
+      if (rec.hintLevel >= q.hints.length) return;
+      hintsBox.append(h('div', { class: 'hint', html: fmt(q.hints[rec.hintLevel]) }));
+      rec.hintLevel++;
+      if (rec.hintLevel >= q.hints.length && hintBtn) hintBtn.remove();
+    }
+    function reveal() {
+      if (!q.pic || revealed) return;
+      revealed = true; if (peekBtn) peekBtn.remove();
+      showPic(q.revealPic || q.pic);
+    }
+    var disabledOpts = new Set(), tryNo = 0;
+
+    function loop() {
+      tryNo++;
+      var p = q.options ? choiceInput(inputBox, q.options, disabledOpts) : numPad(inputBox, q.fields, box);
+      return p.then(function (ans) {
+        if (tryNo === 1) { var t = stopTimer(timer); rec.timeMs = t.ms; rec.timeValid = t.valid; }
+        var correct, codes = [];
+        if (q.survey) correct = null;
+        else if (q.options) correct = !!ans.opt.correct;
+        else correct = q.check ? q.check(ans.values) : sameArr(ans.values, q.correct);
+        if (correct === false) {
+          codes = q.options ? (ans.opt.codes || []).slice() : (q.classify ? q.classify(ans.values) : []);
+          if (!codes.length) codes = ['MX'];
+        }
+        rec.answers.push({ tryNo: tryNo, value: q.options ? ans.opt.label : ans.values, correct: correct, misconceptions: codes, at: new Date().toISOString() });
+        if (correct === true) { if (tryNo === 1) rec.firstTryCorrect = true; else if (tryNo === 2) rec.secondTryCorrect = true; }
+        if (q.survey) { rec.firstTryCorrect = null; }
+        commit();
+        if (neutral || q.survey) {
+          setFb('รับแล้ว!', 'neutral');
+          return wait(box, 650).then(function () { return rec; });
+        }
+        if (correct) {
+          reveal(); if (q.onCorrect) q.onCorrect(ans);
+          setFb(q.okMsg || 'ใช่แล้ว', 'ok');
+          return nextOnce(right, q.nextLabel).then(function () { return rec; });
+        }
+        if (q.options) disabledOpts.add(ans.opt.label);
+        if (tryNo < maxTries) {
+          var msg = q.message ? q.message(codes, ans) : null;
+          setFb(msg || 'ลองดูภาพอีกที', 'info');
+          reveal();
+          if (q.hints && q.hints.length) openHint();
+          if (q.onWrong) q.onWrong(codes, ans);
+          return loop();
+        }
+        rec.solutionShown = true; commit();
+        reveal();
+        setFb(q.solution ? q.solution() : '', 'sol');
+        if (q.onWrong) q.onWrong(codes, ans);
+        return nextOnce(right, q.nextLabel).then(function () { return rec; });
+      });
+    }
+    return loop();
+  });
+}
+
+/* ============================================================
+   ตัวจำแนกความเข้าใจผิด (ลำดับ M21 -> M36 -> M24 -> M22 -> M23 -> M35 -> MX)
+   ============================================================ */
+function classifyGrid(n, ans) {
+  var k = Math.floor(n / 10), r = n % 10, c = [];
+  if (ans === 100 - n) c.push('M21');
+  if ((r > 0 && k > 0 && ans === k + r) || (r === 0 && ans === k)) c.push('M36');
+  if (ans === n * 10 || (n % 10 === 0 && ans === n / 10)) c.push('M24');
+  return c.length ? c : ['MX'];
+}
+function classifyFrac(x, ans) {
+  var c = [];
+  if (ans === 100 - x) c.push('M21');
+  if (ans === x * 10 || (x % 10 === 0 && ans === x / 10) || (x === 100 && ans === 1)) c.push('M24');
+  return c.length ? c : ['MX'];
+}
+function classifyRemain(x, ans) {
+  var y = 100 - x, c = [];
+  if (ans === x) c.push('M21');
+  if (Math.abs(ans - y) >= 1 && Math.abs(ans - y) <= 10) c.push('M35');
+  return c.length ? c : ['MX'];
+}
+function classifyWhole(N, ans) {
+  var c = [];
+  if (ans === 100) c.push('M20');
+  if (ans === 100 - N) c.push('M34');
+  return c.length ? c : ['MX'];
+}
+
+/* ข้อความตอบกลับ (ตามที่ Lesson Spec เขียน) */
+var MSG = {
+  M21grey: 'นี่คือส่วนที่ระบาย ลองดูช่องว่างสีเทา มีกี่แท่งเต็มกับอีกกี่ช่อง',
+  M24card: '7/10 คือ 7 ใน 10 แท่ง ไม่ใช่ 7 ใน 100 ช่อง ลองดูว่าระบายได้กี่ช่อง',
+  M22card: 'ร้อยละต้องเทียบกับ 100 เสมอ ตัวล่างต้องเป็น 100',
+  M20whole: 'ร้อยละ 100 คือทั้งหมด ทั้งห้องมีกี่คน',
+  M34whole: '100 ในร้อยละ 100 ไม่ใช่ 100 คน มันคือทั้งห้อง',
+  seven: '7/10 แบ่งแผ่นเป็น 10 แท่ง เอา 7 แท่ง ได้ 70 ช่อง'
+};
+function m36Msg(k) { return k + ' แท่งคือ ' + (k * 10) + ' ช่องนะ ไม่ใช่ ' + k + ' ช่อง'; }
+function m35Msg(x) {
+  var e = 100 - x, ek = Math.floor(e / 10), er = e % 10, j = Math.floor(x / 10) + 1;
+  if (x % 10 > 0) return 'ช่องว่างมี ' + ek + ' แท่งเต็ม กับอีก ' + er + ' ช่องในแท่งที่ ' + j + ' ลองนับเป็นแท่ง';
+  return 'ช่องว่างมี ' + ek + ' แท่งเต็ม ลองนับเป็นแท่ง';
+}
+function p(t) { return '<p>' + t + '</p>'; }
+function msgGrid(n, codes) {
+  var out = '';
+  if (codes[0] === 'M36') out += p(m36Msg(Math.floor(n / 10)));
+  return out + p(chunkText(n));
+}
+function msgFrac(x, codes) {
+  if (codes[0] === 'M24') return MSG.M22card;
+  return 'ระบาย ' + x + ' ช่องจาก 100 ช่อง เรียกว่าร้อยละ ' + x;
+}
+function msgRemain(x, codes) {
+  if (codes[0] === 'M21') return MSG.M21grey;
+  if (codes[0] === 'M35') return m35Msg(x);
+  return null;
+}
+function msgWhole(codes) {
+  if (codes[0] === 'M20') return MSG.M20whole;
+  if (codes[0] === 'M34') return MSG.M34whole;
+  return null;
+}
+function bondHTML(t, a, b) { return bond(t, a, b).outerHTML; }
+function solGrid(n) { return p(chunkText(n)) + p('ร้อยละ ' + n + ' = ' + n + '% = ' + n + '/100'); }
+function solFrac(x) { return p('ร้อยละ ' + x + ' = ' + x + '% = ' + x + '/100'); }
+function solRemain(x) { return p('100 − ' + x + ' = ' + (100 - x)) + bondHTML(100, x, 100 - x); }
+function solWhole(N) { return p('ร้อยละ 100 คือทั้งหมด ทั้งห้องมี ' + N + ' คน'); }
+
+/* ============================================================
+   ตัวสร้างข้อคำถาม
+   ============================================================ */
+function qGrid(o) {
+  return {
+    itemId: o.id, section: o.section || 'understand', activity: o.activity || 'A1', phase: o.phase || '', type: 'grid-to-pct',
+    numbers: { percent: o.n }, prompt: o.prompt || 'ระบายร้อยละเท่าไร',
+    pic: { kind: 'grid', n: o.n }, show: o.show || 'always', flashMs: o.flashMs || 2000, peekMax: o.peekMax,
+    fields: [{ suffix: '%' }], correct: [o.n],
+    classify: function (v) { return classifyGrid(o.n, v[0]); },
+    message: function (c) { return msgGrid(o.n, c); },
+    solution: function () { return solGrid(o.n); },
+    okMsg: 'นับเป็นแท่งก่อน ไม่ต้องนับทีละช่อง', progress: o.progress, extra: o.extra
+  };
+}
+function qFrac(o) {
+  var x = o.x, toFrac = o.type === 'pct-to-frac';
+  return {
+    itemId: o.id, section: o.section || 'practice', activity: o.activity || 'practice', phase: o.phase || '', type: o.type,
+    numbers: { percent: x }, prompt: toFrac ? 'ร้อยละ ' + x + ' = □/100' : x + '/100 = ร้อยละ □',
+    pic: { kind: 'grid', n: x }, show: o.show || 'request', fields: [{}], correct: [x],
+    classify: function (v) { return classifyFrac(x, v[0]); },
+    message: function (c) { return msgFrac(x, c); },
+    solution: function () { return solFrac(x); },
+    progress: o.progress, extra: o.extra
+  };
+}
+var REMAIN_FORMS = [
+  function (x) { return { t: 'แบต 100% ใช้ไป ' + x + '% เหลือกี่%', s: '%' }; },
+  function (x) { return { t: 'แบตเหลือ ' + x + '% ใช้ไปกี่%', s: '%' }; },
+  function (x) { return { t: 'ลูกแก้ว 100 ลูก แดงร้อยละ ' + x + ' ไม่ใช่แดงกี่ลูก', s: 'ลูก' }; },
+  function (x) { return { t: 'แผ่นร้อยระบายร้อยละ ' + x + ' ไม่ระบายร้อยละ □', s: '' }; }
+];
+function qRemain(o) {
+  var x = o.x, f = o.text ? { t: o.text, s: o.suffix || '' } : REMAIN_FORMS[o.form || 0](x);
+  return {
+    itemId: o.id, section: o.section || 'practice', activity: o.activity || 'practice', phase: o.phase || '', type: 'remaining',
+    numbers: { percent: x }, prompt: f.t, pic: { kind: 'grid', n: x }, show: o.show || 'request',
+    fields: [{ suffix: f.s }], correct: [100 - x],
+    classify: function (v) { return classifyRemain(x, v[0]); },
+    message: function (c) { return msgRemain(x, c); },
+    solution: function () { return solRemain(x); },
+    okMsg: 'ใช้ 100 เป็นทั้งหมด แล้วหาส่วนที่เหลือ', progress: o.progress, extra: o.extra
+  };
+}
+function qWhole(o) {
+  var N = o.N;
+  return {
+    itemId: o.id, section: o.section || 'practice', activity: o.activity || 'practice', phase: o.phase || '', type: 'whole',
+    numbers: { whole: N, percent: 100 }, prompt: 'ห้อง ' + N + ' คน มาเรียนร้อยละ 100 มากี่คน',
+    pic: { kind: 'whole', label: 'ทั้งห้อง = 100%' }, show: o.show || 'request',
+    fields: [{ suffix: 'คน' }], correct: [N],
+    classify: function (v) { return classifyWhole(N, v[0]); },
+    message: function (c) { return msgWhole(c); },
+    solution: function () { return solWhole(N); }, progress: o.progress, extra: o.extra
+  };
+}
+
+/* ============================================================
+   เช็คพื้นฐานของหน่วย (B1-B8) และเช็คก่อน (P1-P6)  ไม่บอกถูก/ผิด
+   ============================================================ */
+function opts(list) {
+  return list.map(function (o) { return { label: o[0], correct: !!o[1], codes: o[2] ? [o[2]] : [] }; });
+}
+var BASECHECK = [
+  { id: 'B1', prompt: '4 × 25', o: [['100', 1], ['29', 0, 'M40'], ['85', 0, 'M41']] },
+  { id: 'B2', prompt: '7 × 20', o: [['140', 1], ['14', 0, 'M42'], ['1400', 0, 'M42'], ['27', 0, 'M40']] },
+  { id: 'B3', prompt: '300 ÷ 100', o: [['3', 1], ['30', 0, 'M42'], ['200', 0, 'M40'], ['30000', 0, 'M46']] },
+  { id: 'B4', prompt: '60 ÷ 4', o: [['15', 1], ['56', 0, 'M40'], ['240', 0, 'M46'], ['14', 0, 'M35']] },
+  { id: 'B5', prompt: '1/4 = □/100', o: [['25', 1], ['1', 0, 'M43'], ['97', 0, 'M44']] },
+  { id: 'B6', prompt: '3/5 = □/100', o: [['60', 1], ['3', 0, 'M43'], ['98', 0, 'M44'], ['35', 0, 'M22']] },
+  { id: 'B7', prompt: '0.25 เท่ากับข้อใด', o: [['25/100', 1], ['25/10', 0, 'M45'], ['2/5', 0, 'M45']] },
+  { id: 'B8', prompt: 'จำนวนไหนมากที่สุด', o: [['0.5', 1], ['0.25', 0, 'M45'], ['0.09', 0, 'M45']] }
+];
+var PRECHECK = [
+  { id: 'P1', prompt: 'ส่วนที่ระบายเป็นร้อยละเท่าไร', pic: { kind: 'grid', n: 30 }, o: [['30', 1], ['70', 0, 'M21'], ['3', 0, 'M36']] },
+  { id: 'P2', prompt: 'ร้อยละ 45 เขียนเป็นเศษส่วนได้ข้อใด', o: [['45/100', 1], ['45/10', 0, 'M24'], ['4/5', 0, 'M22'], ['100/45', 0, 'M33']] },
+  { id: 'P3', prompt: 'ห้องมีนักเรียน 40 คน วันนี้มาเรียนร้อยละ 100 มาเรียนกี่คน', o: [['40', 1], ['100', 0, 'M20'], ['60', 0, 'M34']] },
+  { id: 'P4', prompt: '7/100 เป็นร้อยละเท่าไร', o: [['7', 1], ['70', 0, 'M24'], ['0.07', 0, 'M24']] },
+  { id: 'P5', prompt: 'ถุงมีลูกแก้ว 100 ลูก เป็นสีแดงร้อยละ 35 ที่ไม่ใช่สีแดงมีกี่ลูก', o: [['65', 1], ['35', 0, 'M21'], ['75', 0, 'M35']] },
+  { id: 'P6', prompt: 'ส่วนที่ระบายเป็นร้อยละเท่าไร', pic: { kind: 'grid', n: 25 }, o: [['25', 1], ['7', 0, 'M36'], ['75', 0, 'M21']] }
+];
+function neutralQ(spec, i, n, kind) {
+  return {
+    itemId: spec.id, section: kind, activity: kind, phase: '', type: kind, numbers: {},
+    mode: 'neutral', prompt: spec.prompt, options: shuffle(opts(spec.o)),
+    pic: spec.pic, show: spec.pic ? 'always' : 'none', progress: { i: i, n: n }
+  };
+}
+function stBase() {
+  if (data.basecheck && !forceBase) return Promise.resolve();
+  forceBase = false;
+  return group('basecheck', 'เช็คพื้นฐานของหน่วย', async function () {
+    await screen(function (host) {
+      host.append(h('h2', { text: 'ภารกิจอุ่นเครื่อง' }), h('p', { class: 'lead', text: '8 ข้อสั้นๆ ตอบเท่าที่ทำได้' }));
+      return nextOnce(host, 'เริ่ม');
+    });
+    var results = [];
+    for (var i = 0; i < BASECHECK.length; i++) {
+      var b = BASECHECK[i];
+      var rec = await screen(function (host) { return ask(host, neutralQ(b, i, BASECHECK.length, 'basecheck')); });
+      results.push(rec);
+    }
+    data.basecheck = { at: new Date().toISOString(), results: results.map(function (r) {
+      var a = r.answers[0]; return { id: r.itemId, picked: a.value, correct: a.correct, codes: a.misconceptions, ms: r.timeMs };
+    }) };
+    save();
+    await screen(function (host) {
+      host.append(h('h2', { text: 'ขอบคุณ ไปเริ่มภารกิจกัน' }));
+      return nextOnce(host, 'ไปต่อ');
+    });
+  }).then(function (r) {
+    if (r && r.skipped) { data.basecheck = { skipped: true, at: new Date().toISOString() }; save(); }
+  });
+}
+function baseRecs() {
+  var bc = data.basecheck;
+  if (!bc || !bc.results) return [];
+  var wrong = function (ids) { return bc.results.filter(function (r) { return ids.indexOf(r.id) >= 0 && !r.correct; }).length; };
+  var out = [];
+  if (wrong(['B1', 'B2', 'B3', 'B4']) >= 2) out.push('B1-B4 ตอบไม่ตรงเฉลย ≥ 2 ข้อ: คูณ/หารยังไม่แน่น เสนอบทเสริม ส-1 "คูณหารด้วย 10 และ 100 + หาร 2, 4, 5" (ยังไม่ได้ออกแบบ) เรียน PCT-01 ต่อได้');
+  var w56 = wrong(['B5', 'B6']);
+  if (w56 >= 1) out.push('B5-B6 ตอบไม่ตรงเฉลย ' + w56 + ' ข้อ: เศษส่วนเท่ากันยังไม่แน่น PCT-02 ตอน 1 สอนผ่านแผ่นร้อยอยู่แล้ว' + (w56 === 2 ? ' เสนอบทเสริม ส-2 "เศษส่วนเท่ากัน"' : ''));
+  var w78 = wrong(['B7', 'B8']);
+  if (w78 >= 1) out.push('B7-B8 ตอบไม่ตรงเฉลย ' + w78 + ' ข้อ: ทศนิยมยังไม่แน่น PCT-02 ตอน 2 เริ่มที่ระยะเห็นเสมอ' + (w78 === 2 ? ' เสนอบทเสริม ส-3 "ทศนิยมสองตำแหน่งบนแผ่นร้อย"' : ''));
+  if (!out.length) out.push('ไม่มีข้อเสนอเพิ่มเติม');
+  return out;
+}
+function stPre() {
+  return group('precheck', 'เช็คก่อน', async function () {
+    var recs = [];
+    for (var i = 0; i < PRECHECK.length; i++) {
+      var sp = PRECHECK[i];
+      recs.push(await screen(function (host) { return ask(host, neutralQ(sp, i, PRECHECK.length, 'precheck')); }));
+    }
+    var allOk = recs.every(function (r) { return r.firstTryCorrect; });
+    var wr = function (id) { var r = recs.filter(function (x) { return x.itemId === id; })[0]; return !r.firstTryCorrect; };
+    session.emphasis = [];
+    if (wr('P1') || wr('P6')) session.emphasis.push('เน้น A1 ระยะเห็น (ช่องเทียบแท่ง) ห้ามข้าม');
+    if (wr('P3') || wr('P5')) session.emphasis.push('เน้น A1 ข้อ "ส่วนที่ไม่ระบาย" และ A2 ส่วน "ทั้งหมด = ร้อยละ 100"');
+    if (wr('P2') || wr('P4')) session.emphasis.push('เน้น A2 การ์ด 3 ชื่อ');
+    session.recommendation = allOk ? 'skip-see-fade' : 'normal';
+    touchSession();
+    await screen(function (host) {
+      if (allOk) {
+        host.append(h('h2', { text: 'พร้อมแล้ว' }), h('p', { class: 'lead', text: 'ทางที่แนะนำ: ข้ามช่วงดูภาพ ไปช่วงนึกเอง' }));
+        return new Promise(function (resolve) {
+          var done = false;
+          function pick(route, label) { return function () { if (done) return; done = true; session.route = route; session.choice = label; touchSession(); resolve(); }; }
+          host.append(h('div', { class: 'acts' },
+            button('ไปตามที่แนะนำ', '', pick('fast', 'recommended')),
+            button('เรียนตามปกติ', 'ghost', pick('normal', 'normal'))));
+        });
+      }
+      session.route = 'normal'; session.choice = 'normal'; touchSession();
+      host.append(h('h2', { text: 'ขอบคุณ ไปเริ่มภารกิจกัน' }));
+      return nextOnce(host, 'เริ่มภารกิจ');
+    });
+  }).then(function (r) { if (r && r.skipped) { session.recommendation = 'skipped'; session.route = 'normal'; touchSession(); } });
+}
+
+/* ============================================================
+   A1 แผ่นร้อย
+   ============================================================ */
+var RULE_A1 = '<div class="rule"><p><b>ร้อยละ</b> แปลว่า “ในทุก 100” ระบาย 23 ช่องจาก 100 ช่อง เรียกว่า <b>ร้อยละ 23</b> เขียนว่า <b>23%</b> อ่านว่า 23 เปอร์เซ็นต์</p></div>';
+function prepScreen() {
+  return screen(function (host) {
+    host.append(h('h2', { text: 'สำหรับพ่อ: ก่อนเริ่มแผ่นร้อย' }),
+      h('div', { class: 'dadbox', html: '<p><b>ของจริงที่ควรเตรียม</b></p><ul class="clean"><li>กระดาษตาราง 10 × 10 พิมพ์ 3–4 แผ่น (หรือวาด) + สีไม้ 2 สี</li><li>มือถือที่เห็นเปอร์เซ็นต์แบต</li></ul><p><b>ใช้ก่อนเริ่ม A1 (3 นาที):</b> ให้ลูกระบายแผ่นจริง 1 แท่งกับ 3 ช่อง แล้วถาม “ระบายไปกี่ช่องจาก 100 ช่อง” ก่อนบอกคำว่าร้อยละ</p>' }));
+    return new Promise(function (resolve) {
+      var done = false;
+      function mark(v) { return function () { if (done) return; done = true; session.prep = v; touchSession(); resolve(); }; }
+      host.append(h('div', { class: 'acts' }, button('ทำแล้ว', '', mark('done')), button('ข้าม', 'ghost', mark('skipped'))));
+    });
+  });
+}
+function introStack(host) {
+  host.append(h('h2', { text: 'แผ่นร้อย' }));
+  var cap = h('div', { class: 'stackcap', 'aria-live': 'polite' });
+  var g = buildGrid(); g.setPainted(100);
+  var replay = button('เล่นอีกที', 'ghost small', function () { run(); });
+  var ruleBox = h('div'), nextBox = h('div');
+  host.append(h('div', { style: 'margin-top:8px' }, g.el), cap, h('div', { class: 'acts' }, replay), ruleBox, nextBox);
+  var running = false;
+  async function run() {
+    if (running) return; running = true; replay.disabled = true;
+    g.bars.forEach(function (b, i) { b.style.visibility = i === 0 ? 'visible' : 'hidden'; b.classList.remove('drop'); });
+    cap.textContent = '1 แท่ง = 10 ช่อง';
+    for (var i = 1; i < 10; i++) {
+      await wait(host, REDUCED ? 0 : 340);
+      g.bars[i].style.visibility = 'visible'; g.bars[i].classList.add('drop');
+      cap.textContent = (i + 1) + ' แท่ง = ' + ((i + 1) * 10) + ' ช่อง';
+    }
+    running = false; replay.disabled = false;
+    if (!ruleBox.firstChild) {
+      ruleBox.innerHTML = RULE_A1;
+      nextOnce(nextBox, 'ต่อไป').then(function () { introDone(); });
+    }
+  }
+  var introDone;
+  var prom = new Promise(function (r) { introDone = r; });
+  run().catch(function () { /* */ });
+  return prom;
+}
+function paintTask(host, sp) {
+  var t = sp.t;
+  var rec = {
+    itemId: sp.id, section: 'understand', activity: 'A1', phase: 'see', type: 'paint', numbers: { percent: t },
+    correctAnswer: [t], answers: [], firstTryCorrect: false, secondTryCorrect: false, solutionShown: false,
+    timeMs: null, timeValid: null, peeks: 0, requestedGrid: false, hintLevel: 0, extra: {},
+    sessionId: session.sessionId, at: new Date().toISOString()
+  };
+  data.items.push(rec);
+  var timer = startTimer();
+  var live = h('div', { class: 'live' }), fb = h('div', { class: 'fb', hidden: true, role: 'status' }), qa = h('div');
+  var grid = buildGrid({ interactive: true, onChange: upd });
+  function upd() { var n = grid.count(); live.innerHTML = 'ระบายแล้ว <b>' + n + '</b> ช่อง = ร้อยละ <b>' + n + '</b>'; }
+  function setFb(html, kind) { fb.hidden = false; fb.className = 'fb ' + (kind || ''); fb.innerHTML = fmt(html); }
+  upd();
+  host.append(h('div', { class: 'prompt', html: 'ระบายให้ได้ <b>ร้อยละ ' + t + '</b>' }), grid.el, live);
+  var busy = false;
+  var chk = button('เช็ค', '', async function () {
+    if (busy) return;
+    var n = grid.count();
+    rec.answers.push({ tryNo: rec.answers.length + 1, value: [n], correct: n === t, misconceptions: [], at: new Date().toISOString() });
+    if (n !== t) {
+      var d = Math.abs(t - n), s = 'ตอนนี้ระบาย ' + n + ' ช่อง เป้าหมาย ' + t + ' ';
+      if (n < t) s += (d % 10 === 0) ? 'ขาดอีก ' + (d / 10) + ' แท่ง' : 'ขาดอีก ' + d + ' ช่อง';
+      else s += 'เกินอีก ' + d + ' ช่อง';
+      setFb(s, 'info'); touchSession(); return;
+    }
+    busy = true; chk.disabled = true; grid.lock();
+    if (rec.answers.length === 1) rec.firstTryCorrect = true; else if (rec.answers.length === 2) rec.secondTryCorrect = true;
+    var tt = stopTimer(timer); rec.timeMs = tt.ms; rec.timeValid = tt.valid;
+    var st = grid.stats(); rec.extra = { taps: st.taps, barTaps: st.barTaps, usedBarHead: st.barTaps > 0, checks: rec.answers.length };
+    touchSession();
+    setFb('ระบาย ' + t + ' ช่อง = ร้อยละ ' + t, 'ok');
+    try {
+      await wait(host, REDUCED ? 0 : 700);
+      var canon = range(100).map(function (i) { return i < t ? 1 : 0; });
+      if (!sameArr(grid.state, canon)) { grid.setState(canon); }
+      var fu = sp.follow ? sp.follow(grid, qa) : [];
+      if (!fu.length) { await nextOnce(host, 'ต่อไป'); }
+      else { host.append(qa); for (var i = 0; i < fu.length; i++) await ask(qa, fu[i]); }
+    } catch (e) { /* ย้ายหน้าแล้ว */ }
+    finishP();
+  });
+  host.append(fb, h('div', { class: 'acts' }, chk));
+  var finishP; var prom = new Promise(function (r) { finishP = r; });
+  return prom;
+}
+var PAINT_TARGETS = [
+  { id: 'A1-S1', t: 40, follow: function () {
+    return [
+      { itemId: 'A1-S1a', section: 'understand', activity: 'A1', phase: 'see', type: 'bars-count', numbers: { percent: 40 },
+        prompt: 'ใช้กี่แท่ง', options: [{ label: '4', correct: true }, { label: '40', correct: false, codes: ['M36'] }],
+        solution: function () { return p('4 แท่ง = 40 ช่อง'); } },
+      { itemId: 'A1-S1b', section: 'understand', activity: 'A1', phase: 'see', type: 'bar-percent', numbers: { percent: 10 },
+        prompt: '1 แท่งเป็นร้อยละเท่าไร', fields: [{ suffix: '%' }], correct: [10],
+        classify: function (v) { return v[0] === 1 ? ['M36'] : ['MX']; },
+        message: function (c) { return c[0] === 'M36' ? p(m36Msg(1)) : null; },
+        solution: function () { return p('1 แท่ง = 10 ช่อง = ร้อยละ 10'); } }
+    ];
+  } },
+  { id: 'A1-S2', t: 23, follow: function (grid, qa) {
+    return [{
+      itemId: 'A1-S2a', section: 'understand', activity: 'A1', phase: 'see', type: 'remaining', numbers: { percent: 23 },
+      prompt: 'ส่วนที่ไม่ได้ระบายเป็นร้อยละเท่าไร', fields: [{ suffix: '%' }], correct: [77],
+      classify: function (v) { return classifyRemain(23, v[0]); },
+      message: function (c) { return msgRemain(23, c); },
+      onWrong: function (c) { if (c[0] === 'M21' || c[0] === 'M35') grid.highlight(range(100).filter(function (i) { return i >= 23; })); },
+      onCorrect: function () { qa.append(bond(100, 23, 77)); },
+      solution: function () { return solRemain(23); }
+    }];
+  } },
+  { id: 'A1-S3', t: 5, follow: function () { return []; } },
+  { id: 'A1-S4', t: 100, follow: function () {
+    return [{
+      itemId: 'A1-S4a', section: 'understand', activity: 'A1', phase: 'see', type: 'meaning', numbers: { percent: 100 },
+      prompt: 'ระบายหมดแผ่น เรียกว่าร้อยละ 100 แปลว่าอะไร',
+      options: [{ label: 'ทั้งหมด', correct: true }, { label: '100 ชิ้นเสมอ', correct: false, codes: ['M20'] }],
+      solution: function () { return p('ร้อยละ 100 คือทั้งหมด'); }
+    }];
+  } }
+];
+var PUZZLE = {
+  'ก': range(100).map(function (i) { return i < 50 ? 1 : 0; }),
+  'ข': range(100).map(function (i) { var r = Math.floor(i / 10), c = i % 10; return (r + c) % 2 === 0 ? 1 : 0; }),
+  'ค': range(100).map(function (i) { var r = Math.floor(i / 10), c = i % 10; return (c < 4 || (r >= 8 && c <= 8)) ? 1 : 0; })
+};
+function puzzle(host) {
+  var grids = {}, totals = {};
+  host.append(h('h2', { text: 'ปริศนา' }));
+  var wrap = h('div', { class: 'puz' });
+  Object.keys(PUZZLE).forEach(function (k) {
+    var g = buildGrid({ mini: true }); g.setState(PUZZLE[k]); grids[k] = g;
+    var tot = h('div', { class: 'tot' }); totals[k] = tot;
+    wrap.append(h('div', { class: 'pz' }, h('div', { class: 'lbl', text: 'แผ่น ' + k }), g.el, tot));
+  });
+  var qa = h('div'), after = h('div'), done;
+  host.append(wrap, qa, after);
+  var q = {
+    itemId: 'A1-PZ', section: 'understand', activity: 'A1', phase: 'see', type: 'puzzle', numbers: { cells: 50 }, mode: 'neutral',
+    prompt: 'แผ่นไหนระบายมากที่สุด',
+    options: [{ label: 'ก', correct: false, codes: ['MX'] }, { label: 'ข', correct: false, codes: ['MX'] }, { label: 'ค', correct: false, codes: ['MX'] }, { label: 'เท่ากันหมด', correct: true }]
+  };
+  var prom = new Promise(function (r) { done = r; });
+  ask(qa, q).then(function (rec) {
+    var count = button('นับให้ดู', '', async function () {
+      count.disabled = true;
+      var keys = Object.keys(PUZZLE);
+      for (var b = 0; b < 10; b++) {
+        keys.forEach(function (k) { grids[k].hlBar(b, true); grids[k].setBarLabel(b, String(PUZZLE[k].slice(b * 10, b * 10 + 10).filter(Boolean).length)); });
+        await wait(host, REDUCED ? 0 : 230);
+        keys.forEach(function (k) { grids[k].hlBar(b, false); });
+      }
+      keys.forEach(function (k) { totals[k].textContent = 'รวม 50 ช่อง'; });
+      rec.extra.countedViewed = true; touchSession();
+      after.append(h('div', { class: 'rule', html: p('<b>รูปร่างไม่สำคัญ</b> ร้อยละนับแค่ว่ากี่ช่องจาก 100') }));
+      nextOnce(after, 'ต่อไป').then(function () { done(); });
+    });
+    after.append(h('div', { class: 'acts' }, count));
+  }).catch(function () { /* */ });
+  return prom;
+}
+async function a1See() {
+  await screen(introStack);
+  for (var i = 0; i < PAINT_TARGETS.length; i++) {
+    var sp = PAINT_TARGETS[i];
+    await screen(function (host) { return paintTask(host, sp); });
+  }
+  await screen(puzzle);
+}
+async function a1Fade() {
+  var F = [{ id: 'A1-F1', n: 60 }, { id: 'A1-F2', n: 35 }, { id: 'A1-F3', n: 8 }, { id: 'A1-F4', n: 90 }];
+  for (var i = 0; i < F.length; i++) {
+    var f = F[i];
+    await screen(function (host) { return ask(host, qGrid({ id: f.id, phase: 'fade', n: f.n, show: 'flash', flashMs: 2000, peekMax: 1, progress: { i: i, n: F.length } })); });
+  }
+  await screen(function (host) {
+    return ask(host, {
+      itemId: 'A1-F4b', section: 'understand', activity: 'A1', phase: 'fade', type: 'remaining', numbers: { percent: 90 },
+      prompt: 'ส่วนที่ไม่ระบายเป็นร้อยละเท่าไร', pic: { kind: 'grid', n: 90 }, show: 'always',
+      fields: [{ suffix: '%' }], correct: [10],
+      classify: function (v) { return classifyRemain(90, v[0]); }, message: function (c) { return msgRemain(90, c); },
+      solution: function () { return solRemain(90); }, okMsg: 'ใช้ 100 เป็นทั้งหมด แล้วหาส่วนที่เหลือ'
+    });
+  });
+}
+function qBarsCells(id, n) {
+  var k = Math.floor(n / 10), r = n % 10;
+  return {
+    itemId: id, section: 'understand', activity: 'A1', phase: 'imagine', type: 'bars-cells', numbers: { percent: n },
+    prompt: 'ร้อยละ ' + n + ' ระบายกี่แท่งเต็ม กี่ช่อง',
+    fields: [{ label: 'แท่งเต็ม' }, { label: 'ช่อง' }], correct: [k, r],
+    pic: { kind: 'grid', n: n }, show: 'request',
+    classify: function () { return ['MX']; },
+    message: function () { return p(chunkText(n)); },
+    solution: function () { return p(chunkText(n)); }
+  };
+}
+async function a1Imagine() {
+  var qs = [
+    qBarsCells('A1-I1', 72),
+    {
+      itemId: 'A1-I2', section: 'understand', activity: 'A1', phase: 'imagine', type: 'remaining', numbers: { percent: 64 },
+      prompt: 'ร้อยละ 64 ส่วนที่ไม่ระบายเป็นร้อยละเท่าไร', fields: [{ suffix: '%' }], correct: [36],
+      pic: { kind: 'grid', n: 64 }, show: 'request',
+      classify: function (v) { return classifyRemain(64, v[0]); }, message: function (c) { return msgRemain(64, c); },
+      solution: function () { return solRemain(64); }
+    },
+    qBarsCells('A1-I3', 9)
+  ];
+  for (var i = 0; i < qs.length; i++) {
+    var q = qs[i]; q.progress = { i: i, n: qs.length };
+    await screen(function (host) { return ask(host, q); });
+  }
+  await screen(function (host) {
+    return ask(host, {
+      itemId: 'A1-I3-IMG', section: 'understand', activity: 'A1', phase: 'imagine', type: 'imagery', numbers: { percent: 64 },
+      survey: true, prompt: 'ตอนคิดร้อยละ 64 ในหัวหนูเห็นอะไร',
+      options: ['เห็นแผ่นร้อย', 'เห็นแบตมือถือ', 'เห็นตัวเลขเฉยๆ', 'บอกไม่ถูก'].map(function (t) { return { label: t }; })
+    });
+  });
+}
+function a1Summary(host) {
+  host.append(h('h2', { text: 'สรุป' }), h('div', { class: 'rule', html:
+    p('<b>ร้อยละ = กี่ช่องจาก 100 ช่อง</b>') + p('1 แท่ง = ร้อยละ 10') + p('ทั้งแผ่น = ร้อยละ 100 = ทั้งหมด') + p('ระบาย + ไม่ระบาย = 100') }));
+  return nextOnce(host, 'ต่อไป');
+}
+async function stA1() {
+  if (session.route !== 'fast') {
+    await group('a1-prep', 'เตรียมของจริง (พ่อ)', prepScreen);
+    await group('a1-see', 'แผ่นร้อย: ระยะเห็น', a1See);
+    await group('a1-fade', 'แผ่นร้อย: ภาพจาง', a1Fade);
+  }
+  await group('a1-imagine', 'แผ่นร้อย: นึกเอง', a1Imagine);
+  await screen(a1Summary);
+}
+
+/* ============================================================
+   A2 สามชื่อ หนึ่งความหมาย
+   ============================================================ */
+var forceBase = false, forceKumon = false;
+function a2Intro(host) {
+  host.append(h('h2', { text: 'สามชื่อ หนึ่งความหมาย' }));
+  var pic = makePic({ kind: 'grid', n: 30 });
+  var tray = h('div', { class: 'tray', style: 'justify-content:center;background:none' });
+  var cards = ['ร้อยละ 30', '30%', '30/100'].map(function (t) {
+    var c = h('div', { class: 'card placed', html: fmt(t), style: 'visibility:hidden' }); tray.append(c); return c;
+  });
+  var rule = h('div', { class: 'rule', style: 'visibility:hidden', html: fmt(p('<b>3 ชื่อนี้คือสิ่งเดียวกัน:</b> 30 ส่วนจาก 100 ส่วน')) });
+  var nb = h('div');
+  host.append(pic, tray, rule, nb);
+  return (async function () {
+    for (var i = 0; i < cards.length; i++) {
+      await wait(host, REDUCED ? 0 : 650);
+      cards[i].style.visibility = 'visible'; cards[i].classList.add('bar', 'drop');
+    }
+    await wait(host, REDUCED ? 0 : 500);
+    rule.style.visibility = 'visible';
+    await nextOnce(nb, 'ต่อไป');
+  })();
+}
+function matchGame(host) {
+  return new Promise(function (resolve) {
+    var SHEETS = [17, 70, 7, 100];
+    host.append(h('h2', { text: 'จับคู่' }), h('div', { class: 'prompt', text: 'ลากการ์ดไปวางใต้แผ่นร้อยที่ตรงกัน' }));
+    var sheetsBox = h('div', { class: 'sheets' }), zones = [], cards = [];
+    SHEETS.forEach(function (n) {
+      var g = buildGrid({ mini: true }); g.setPainted(n);
+      var dz = h('div', { class: 'dzone', role: 'group', 'aria-label': 'ที่วางการ์ด' });
+      var z = { n: n, el: dz }; zones.push(z);
+      dz.addEventListener('click', function () { if (selected) place(selected, z); });
+      sheetsBox.append(h('div', { class: 'sheet' }, g.el, dz));
+    });
+    var fb = h('div', { class: 'fb', hidden: true, role: 'status' }), tray = h('div', { class: 'tray' }), nb = h('div');
+    host.append(sheetsBox, fb, tray, nb);
+    var defs = [];
+    SHEETS.forEach(function (n) {
+      defs.push({ label: 'ร้อยละ ' + n, n: n }, { label: n + '%', n: n }, { label: n + '/100', n: n });
+    });
+    defs.push({ label: '7/10', decoy: true, codes: ['M24'] }, { label: '1/7', decoy: true, codes: ['M22', 'M23'] });
+    var selected = null, placed = 0, finished = false, timer = startTimer();
+    function setFb(html, kind) { fb.hidden = false; fb.className = 'fb ' + (kind || ''); fb.innerHTML = fmt(html); }
+    function select(card) {
+      if (selected) selected.el.classList.remove('sel');
+      selected = card; if (card) card.el.classList.add('sel');
+    }
+    function zoneAt(x, y) {
+      var els = document.elementsFromPoint(x, y);
+      for (var i = 0; i < els.length; i++) {
+        var dz = els[i].closest ? els[i].closest('.dzone') : null;
+        if (dz) { for (var k = 0; k < zones.length; k++) if (zones[k].el === dz) return zones[k]; }
+      }
+      return null;
+    }
+    function place(card, zone) {
+      if (card.locked || finished) return;
+      var tt = stopTimer(timer); timer = startTimer();
+      var ok = false, keep = false, codes = [], msg = null;
+      if (card.decoy) {
+        if (card.label === '7/10') {
+          if (zone.n === 70) { keep = true; msg = MSG.seven; } else { codes = ['M24']; msg = MSG.M24card; }
+        } else { codes = ['M22', 'M23']; msg = MSG.M22card; }
+      } else if (card.n === zone.n) ok = true;
+      else { codes = ['MX']; msg = 'แผ่นนี้ระบาย ' + zone.n + ' ช่อง'; }
+      data.items.push({
+        itemId: 'A2-M', sessionId: session.sessionId, at: new Date().toISOString(), section: 'understand', activity: 'A2', phase: 'see', type: 'match',
+        numbers: { card: card.label, zone: zone.n }, correctAnswer: card.decoy ? null : card.n,
+        answers: [{ tryNo: 1, value: { card: card.label, zone: zone.n }, correct: ok, misconceptions: codes, at: new Date().toISOString() }],
+        firstTryCorrect: ok, secondTryCorrect: false, solutionShown: false, timeMs: tt.ms, timeValid: tt.valid, peeks: 0, requestedGrid: false, hintLevel: 0,
+        extra: { decoy: !!card.decoy, decoyAcceptedOn70: keep }
+      });
+      touchSession();
+      select(null);
+      if (ok || keep) {
+        zone.el.append(card.el); card.locked = true;
+        card.el.classList.add(ok ? 'placed' : 'alt');
+        if (ok) { placed++; setFb('ใช่แล้ว', 'ok'); } else setFb(msg, 'info');
+        if (placed === 12) {
+          finished = true;
+          tray.querySelectorAll('.card').forEach(function (c) { c.classList.add('dim'); });
+          setFb('ครบทั้ง 4 ชุดแล้ว', 'ok');
+          nextOnce(nb, 'ต่อไป').then(resolve);
+        }
+      } else setFb(msg, 'info');
+    }
+    function attach(card) {
+      var el = card.el;
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!card.locked) select(selected === card ? null : card); } });
+      el.addEventListener('pointerdown', function (e) {
+        if (card.locked || finished) return;
+        e.preventDefault();
+        var sx = e.clientX, sy = e.clientY, dragging = false, ghost = null;
+        try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ }
+        function move(ev) {
+          if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+            dragging = true; ghost = el.cloneNode(true); ghost.classList.add('ghostcard'); ghost.classList.remove('sel'); document.body.append(ghost); el.classList.add('lifting');
+          }
+          if (dragging) {
+            ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+            var z = zoneAt(ev.clientX, ev.clientY);
+            zones.forEach(function (zz) { zz.el.classList.toggle('over', zz === z); });
+          }
+        }
+        function up(ev) {
+          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+          try { el.releasePointerCapture(ev.pointerId); } catch (x) { /* */ }
+          zones.forEach(function (zz) { zz.el.classList.remove('over'); });
+          if (dragging) {
+            ghost.remove(); el.classList.remove('lifting');
+            var z = ev.type === 'pointercancel' ? null : zoneAt(ev.clientX, ev.clientY);
+            if (z) place(card, z);
+          } else select(selected === card ? null : card);
+        }
+        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      });
+    }
+    shuffle(defs).forEach(function (d) {
+      var card = { label: d.label, n: d.n, decoy: d.decoy, el: h('div', { class: 'card', tabindex: '0', role: 'button', html: fmt(d.label) }), locked: false };
+      cards.push(card); tray.append(card.el); attach(card);
+    });
+  });
+}
+function a2Why(host) {
+  host.append(h('h2', { text: 'ทำไม 7/10 ไม่ไปอยู่กับร้อยละ 7' }));
+  var box = h('div'), nb = h('div');
+  var rec = {
+    itemId: 'A2-W', sessionId: session.sessionId, at: new Date().toISOString(), section: 'understand', activity: 'A2', phase: 'see', type: 'why-seven-tenths',
+    numbers: {}, correctAnswer: null, answers: [], firstTryCorrect: null, secondTryCorrect: null, solutionShown: true, timeMs: null, timeValid: null, peeks: 0, requestedGrid: false, hintLevel: 0, extra: { viewed: false }
+  };
+  data.items.push(rec);
+  var show = button('ดูบนแผ่นร้อย', '', function () {
+    show.disabled = true; rec.extra.viewed = true; touchSession();
+    var pic = makePic({ kind: 'grid', n: 70, caption: MSG.seven });
+    for (var b = 0; b < 7; b++) pic.grid.hlBar(b, true);
+    box.append(pic);
+    nextOnce(nb, 'ต่อไป').then(function () { done(); });
+  });
+  var done, prom = new Promise(function (r) { done = r; });
+  host.append(h('div', { class: 'acts' }, show), box, nb);
+  return prom;
+}
+async function a2FadeImagine() {
+  var qs = [
+    {
+      itemId: 'A2-I1', section: 'understand', activity: 'A2', phase: 'imagine', type: 'meaning', numbers: { percent: 100 },
+      prompt: 'แบตมือถือ 100% คือ ...', options: [{ label: 'เต็ม', correct: true }, { label: 'มี 100 ขีด', correct: false, codes: ['M20'] }],
+      pic: { kind: 'whole', label: 'แบต = 100%' }, show: 'request',
+      solution: function () { return p('ร้อยละ 100 คือ <b>ทั้งหมด</b>'); }
+    },
+    qRemain({ id: 'A2-I2', section: 'understand', activity: 'A2', phase: 'imagine', x: 25, text: 'แบตเหลือ 25% ใช้ไปแล้วกี่%', suffix: '%' }),
+    {
+      itemId: 'A2-I3', section: 'understand', activity: 'A2', phase: 'imagine', type: 'pct-and-frac', numbers: { part: 28, whole: 100 },
+      prompt: 'ถุงลูกแก้ว 100 ลูก แดง 28 ลูก แดงเป็นร้อยละเท่าไร เขียนเป็นเศษส่วนได้ □/100',
+      fields: [{ label: 'ร้อยละ', suffix: '%' }, { label: 'เศษส่วน', suffix: '/100' }], correct: [28, 28],
+      pic: { kind: 'grid', n: 28 }, show: 'request',
+      classify: function (v) {
+        var c = [];
+        if (v[0] === 72 || v[1] === 72) c.push('M21');
+        if (v[0] === 280 || v[1] === 280 || v[0] === 2.8) c.push('M24');
+        return c.length ? c : ['MX'];
+      },
+      message: function (c) { return msgFrac(28, c); },
+      solution: function () { return p('ร้อยละ 28 = 28% = 28/100'); }
+    },
+    qWhole({ id: 'A2-I4', section: 'understand', activity: 'A2', phase: 'fade', N: 40, show: 'flash' })
+  ];
+  qs[1].pic = { kind: 'grid', n: 25 };
+  qs.forEach(function (q, i) { q.progress = { i: i, n: qs.length }; });
+  qs[3].flashMs = 2000; qs[3].peekMax = 1;
+  for (var i = 0; i < qs.length; i++) {
+    var q = qs[i];
+    await screen(function (host) { return ask(host, q); });
+  }
+}
+function a2Summary(host) {
+  host.append(h('h2', { text: 'สรุป' }), h('div', { class: 'rule', html: fmt(
+    p('<b>ร้อยละ 30 = 30% = 30/100</b>') + p('ร้อยละ 100 คือ <b>ทั้งหมด</b> ไม่ว่าทั้งหมดจะมีกี่ชิ้น')) }));
+  return nextOnce(host, 'ต่อไป');
+}
+async function stA2() {
+  await group('a2-see', 'สามชื่อ: ระยะเห็น', async function () {
+    await screen(a2Intro); await screen(matchGame); await screen(a2Why);
+  });
+  await group('a2-fi', 'สามชื่อ: ภาพจาง/นึกเอง', a2FadeImagine);
+  await screen(a2Summary);
+}
+
+/* ============================================================
+   คุยกัน (Number Talks) สำหรับพ่อ
+   ============================================================ */
+function stTalk() {
+  return group('talk', 'คุยกัน (พ่อ)', function () {
+    return screen(function (host) {
+      host.append(h('h2', { text: 'คุยกัน' }), h('p', { class: 'lead', text: 'บทพูดสำหรับพ่อ' }), h('div', { class: 'dadbox', html:
+        '<p><b>โจทย์ 1:</b> เปิดมือถือให้ดูแบต (เช่น 35%) “แบตเหลือ 35% ใช้ไปแล้วกี่เปอร์เซ็นต์ หนูคิดยังไง”</p>' +
+        '<p><b>โจทย์ 2:</b> วาดแผ่นร้อยระบาย 45 ช่อง “หนูเห็น 45 ช่องเป็นภาพแบบไหน”</p>' +
+        '<p><b>คำถามเปิด:</b> “หนูคิดยังไง” · “มีวิธีอื่นไหม” · “ถ้าเหลือ 35% อีกนานแค่ไหนแบตจะหมด” (ไม่ต้องได้คำตอบ ให้คุยเรื่องส่วนที่เหลือ)</p>' +
+        '<p><b>วิธีที่อาจได้ยิน (ทุกวิธีถูก):</b></p><ul class="clean">' +
+        '<li>35 + 65 = 100 (เติมให้เต็ม: 35 → 40 อีก 5, 40 → 100 อีก 60 รวม 65) เหมือนเติมกล่องให้เต็มใน ADD-05</li>' +
+        '<li>100 − 35 แยก: 100 − 30 = 70, 70 − 5 = 65</li>' +
+        '<li>45 ช่อง = 4 แท่ง 5 ช่อง / ครึ่งแผ่นขาด 5 ช่อง</li></ul>' +
+        '<p><b>วิธีบันทึก:</b> วาดแผนผังแยกเลข 100 → 35 | 65 และวาดแผ่นร้อยคร่าวๆ</p>' +
+        '<p><b>สิ่งที่ไม่ควรพูด:</b> “ง่ายนิดเดียว” “เก่ง” · อย่าสอนสูตรลัด “ร้อยละคือหารร้อย” ก่อนลูกเห็นภาพ</p>' }));
+      var ta = h('textarea', { 'aria-label': 'บันทึกสิ่งที่ลูกพูด (ไม่บังคับ)', placeholder: 'บันทึกสิ่งที่ลูกพูด (ไม่บังคับ)' });
+      host.append(ta);
+      return new Promise(function (resolve) {
+        var done = false;
+        function mark(v) { return function () { if (done) return; done = true; session.talk = v; session.talkNote = ta.value.slice(0, 2000); touchSession(); resolve(); }; }
+        host.append(h('div', { class: 'acts' }, button('ทำแล้ว', '', mark('done')), button('ข้าม', 'ghost', mark('skipped'))));
+      });
+    });
+  });
+}
+
+/* ============================================================
+   ท่องซ้ำ (Kumon) คู่รวม 100
+   ============================================================ */
+function stKumon() {
+  var k = data.kumon;
+  if (k.hidden && !forceKumon) return Promise.resolve();
+  forceKumon = false;
+  return group('kumon', 'ท่องซ้ำ: คู่รวม 100', async function () {
+    var xs;
+    if (k.stage === 0) xs = shuffle([10, 20, 30, 40, 50, 60, 70, 80, 90]);
+    else if (k.stage === 1) xs = shuffle([15, 25, 35, 45, 55, 65, 75, 85, 95]);
+    else { var pool = shuffle(range(79).map(function (i) { return i + 11; })); xs = pool.slice(0, 9); }
+    await screen(function (host) {
+      host.append(h('h2', { text: 'คู่รวม 100' }), h('p', { class: 'lead', text: 'แผ่นร้อยจะโผล่แป๊บเดียว ตอบว่าอีกกี่ช่องถึงเต็มแผ่น' }));
+      return nextOnce(host, 'เริ่ม');
+    });
+    var right = 0;
+    for (var i = 0; i < xs.length; i++) {
+      var x = xs[i];
+      var rec = await screen(function (host) {
+        return ask(host, {
+          itemId: 'K-' + x, section: 'kumon', activity: 'kumon', phase: '', type: 'complement', numbers: { percent: x },
+          header: h('div', { class: 'pcap', style: 'text-align:left', text: 'ถูกติดกัน ' + k.streak + ' ข้อ · ดีที่สุด ' + k.best + ' ข้อ' }),
+          prompt: 'อีกกี่ช่องถึงเต็มแผ่น', pic: { kind: 'grid', n: x }, show: 'flash', flashMs: 1500, peekMax: 0,
+          fields: [{ suffix: 'ช่อง' }], correct: [100 - x], maxTries: 1,
+          classify: function (v) { return classifyRemain(x, v[0]); },
+          solution: function () { return p(x + ' + ' + (100 - x) + ' = 100') + bondHTML(100, x, 100 - x); }
+        });
+      });
+      if (rec.firstTryCorrect) { right++; k.streak++; if (k.streak > k.best) k.best = k.streak; } else k.streak = 0;
+      save();
+    }
+    var perfect = right === xs.length;
+    k.rounds++;
+    if (perfect) {
+      if (k.stage < 2) { k.perfectInStage++; if (k.perfectInStage >= 2) { k.stage++; k.perfectInStage = 0; } }
+      else {
+        var today = ymd(new Date());
+        if (k.finalPerfectDays.indexOf(today) < 0) k.finalPerfectDays.push(today);
+        if (k.finalPerfectDays.length >= 3) k.hidden = true;
+      }
+    }
+    save();
+    await screen(function (host) {
+      host.append(h('h2', { text: 'จบรอบแล้ว' }), h('p', { class: 'lead', text: 'ถูกติดกัน ' + k.streak + ' ข้อ · ดีที่สุด ' + k.best + ' ข้อ' }));
+      return nextOnce(host, 'ต่อไป');
+    });
+  });
+}
+
+/* ============================================================
+   ฝึกให้คล่อง
+   ============================================================ */
+function genSet(full) {
+  var WHOLES = [24, 25, 28, 30, 32, 35, 36, 40, 45, 48];
+  for (var att = 0; att < 600; att++) {
+    var grid = full ? [10 * rnd(1, 9), rnd(3, 9), rnd(11, 97)] : [rnd(11, 97)];
+    var fr = full ? [rnd(1, 9), rnd(10, 100), rnd(10, 100)] : [rnd(10, 100)];
+    var nrem = full ? 3 : 2, rem = [];
+    for (var i = 0; i < nrem; i++) rem.push(rnd(11, 89));
+    var whole = WHOLES[rnd(0, WHOLES.length - 1)];
+    if (rem.filter(function (x) { return x % 10 !== 0; }).length < Math.min(2, nrem)) continue;
+    if (rem.indexOf(50) >= 0) continue;
+    var nums = grid.concat(fr, rem, [whole]);
+    if (new Set(nums).size !== nums.length) continue;
+    var ans = grid.concat(fr, rem.map(function (x) { return 100 - x; }), [whole]), cnt = {}, bad = false;
+    ans.forEach(function (a) { cnt[a] = (cnt[a] || 0) + 1; if (cnt[a] > 2) bad = true; });
+    if (bad) continue;
+    var forms = shuffle([0, 1, 2, 3]);
+    var others = fr.map(function (x) { return { kind: 'frac', x: x, type: Math.random() < 0.5 ? 'pct-to-frac' : 'frac-to-pct' }; })
+      .concat(rem.map(function (x, j) { return { kind: 'rem', x: x, form: forms[j % 4] }; }))
+      .concat([{ kind: 'whole', N: whole }]);
+    return { gridCount: grid.length, items: shuffle(grid).map(function (n) { return { kind: 'grid', n: n }; }).concat(shuffle(others)) };
+  }
+  return null;
+}
+function practiceQ(it, idx, total) {
+  var base = { id: 'PR-' + String(idx + 1).padStart(2, '0'), section: 'practice', activity: 'practice', phase: '', progress: { i: idx, n: total }, extra: { index: idx + 1 } };
+  if (it.kind === 'grid') return qGrid(Object.assign(base, { n: it.n, show: 'flash', flashMs: 2000, peekMax: 1 }));
+  if (it.kind === 'frac') return qFrac(Object.assign(base, { x: it.x, type: it.type, show: 'request' }));
+  if (it.kind === 'rem') return qRemain(Object.assign(base, { x: it.x, form: it.form, show: 'request' }));
+  return qWhole(Object.assign(base, { N: it.N, show: 'request' }));
+}
+function workedExample(host) {
+  host.append(h('h2', { text: 'ตัวอย่าง' }), h('div', { class: 'prompt', text: 'แผ่นร้อยระบาย 47 ช่อง' }));
+  var g = buildGrid(); g.setPainted(47);
+  var steps = h('div');
+  host.append(g.el, steps);
+  var steps_ = [
+    function () { for (var b = 0; b < 4; b++) g.hlBar(b, true); steps.append(h('div', { class: 'rule', html: p('นับเป็น <b>4 แท่ง 7 ช่อง</b>') })); },
+    function () { for (var b = 0; b < 4; b++) g.hlBar(b, false); steps.append(h('div', { class: 'rule', html: fmt(p('ร้อยละ 47 = 47% = 47/100')) })); },
+    function () { steps.append(h('div', { class: 'rule', html: p('ส่วนที่ไม่ระบาย 100 − 47 = 53') }), bond(100, 47, 53)); }
+  ];
+  return (async function () {
+    for (var i = 0; i < steps_.length; i++) {
+      var holder = h('div'); host.append(holder);
+      await nextOnce(holder, i === 0 ? 'ต่อไป' : 'ต่อไป');
+      holder.remove(); steps_[i]();
+    }
+    await nextOnce(host, 'เริ่มชุดฝึก');
+  })();
+}
+function summarizeSet(recs, gridCount, full) {
+  var first = recs.filter(function (r) { return r.firstTryCorrect; }).length;
+  var asks = recs.filter(function (r, i) { return i >= gridCount && r.requestedGrid; }).length;
+  var times = recs.filter(function (r) { return r.timeValid && r.timeMs != null; }).map(function (r) { return r.timeMs; });
+  var med = median(times), mis = {};
+  recs.forEach(function (r) { r.answers.forEach(function (a) { if (a.correct === false) a.misconceptions.forEach(function (c) { mis[c] = (mis[c] || 0) + 1; }); }); });
+  return {
+    lessonId: LESSON_ID, sessionId: session.sessionId, at: new Date().toISOString(), size: recs.length, full: full,
+    firstTryCorrect: first, gridAsks: asks, medianMs: med, misconceptions: mis,
+    mastered: full ? (first >= 9 && asks <= 2 && (med == null || med <= 15000)) : null,
+    passedLesson: full ? null : first >= 4, itemIds: recs.map(function (r) { return r.itemId; })
+  };
+}
+function updateReview(sum) {
+  if (!sum.full) return;
+  var today = new Date(); today.setHours(12, 0, 0, 0);
+  var days = 1;
+  if (sum.mastered) { data.review.passCount++; days = [1, 3, 7, 14][Math.min(data.review.passCount - 1, 3)]; } else data.review.passCount = 0;
+  var next = new Date(today.getTime() + days * 86400000);
+  data.review.next = ymd(next); save();
+}
+function stPractice() {
+  return group('practice', 'ฝึกให้คล่อง', async function () {
+    await screen(workedExample);
+    var again = true;
+    while (again) {
+      var full = session.route !== 'fast';
+      var set = genSet(full);
+      var recs = [];
+      for (var i = 0; i < set.items.length; i++) {
+        var q = practiceQ(set.items[i], i, set.items.length);
+        recs.push(await screen(function (host) { return ask(host, q); }));
+      }
+      var sum = summarizeSet(recs, set.gridCount, full);
+      data.setSummaries.push(sum); updateReview(sum); touchSession(); refreshDad();
+      var todayN = data.setSummaries.filter(function (s) { return ymd(new Date(s.at)) === ymd(new Date()); }).length;
+      again = await screen(function (host) {
+        host.append(h('h2', { text: 'จบชุดฝึกแล้ว' }));
+        return new Promise(function (resolve) {
+          var done = false;
+          function pick(v) { return function () { if (done) return; done = true; resolve(v); }; }
+          var row = h('div', { class: 'acts' });
+          if (todayN < 3) row.append(button('ทำอีกชุด', 'ghost', pick(true)));
+          else host.append(h('p', { class: 'lead', text: 'วันนี้ทำหลายชุดแล้ว พักแล้วมาต่อวันหลังนะ' }));
+          row.append(button('ไปต่อ', '', pick(false)));
+          host.append(row);
+        });
+      });
+    }
+  });
+}
+
+/* ============================================================
+   ท้าทาย (ข้ามได้)
+   ============================================================ */
+function stChallenge() {
+  return group('challenge', 'ท้าทาย', async function () {
+    var go = await screen(function (host) {
+      host.append(h('h2', { text: 'ท้าทาย' }), h('p', { class: 'lead', text: 'ปริศนา 2 ข้อ ข้ามได้' }));
+      return new Promise(function (resolve) {
+        var done = false;
+        function pick(v) { return function () { if (done) return; done = true; resolve(v); }; }
+        host.append(h('div', { class: 'acts' }, button('ลองดู', '', pick(true)), button('ข้าม', 'ghost', pick(false))));
+      });
+    });
+    if (!go) { session.skips.push({ group: 'challenge', at: new Date().toISOString() }); touchSession(); return; }
+    var c1States = range(100).map(function (i) { return i < 35 ? 1 : (i < 80 ? 2 : 3); });
+    await screen(function (host) {
+      return ask(host, {
+        itemId: 'C1', section: 'challenge', activity: 'C1', type: 'three-colors', numbers: { orange: 35, diff: 10 },
+        prompt: 'แผ่นร้อยระบาย 3 สี สีส้มร้อยละ 35 สีฟ้ามากกว่าสีส้ม 10 ช่อง ที่เหลือเป็นสีเขียว สีเขียวเป็นร้อยละเท่าไร',
+        pic: { kind: 'grid', n: 35, caption: 'สีส้ม ร้อยละ 35' }, revealPic: { kind: 'grid', states: c1States, caption: 'ส้ม 35 · ฟ้า 45 · เขียว 20' }, show: 'always',
+        fields: [{ suffix: '%' }], correct: [20], maxTries: 3,
+        hints: ['สีฟ้ามีกี่ช่อง', 'ส้มกับฟ้ารวมกันกี่ช่อง', 'ทั้งแผ่นมี 100 ช่อง ส่วนที่เหลือคือสีเขียว'],
+        classify: function () { return ['MX']; },
+        solution: function () { return p('ฟ้า 35 + 10 = 45') + p('ส้ม + ฟ้า = 80') + p('เขียว = 100 − 80 = <b>ร้อยละ 20</b>'); },
+        okMsg: 'ฟ้า 35 + 10 = 45, ส้ม + ฟ้า = 80, เขียว = 100 − 80 = ร้อยละ 20'
+      });
+    });
+    await screen(async function (host) {
+      host.append(h('h2', { text: 'แผ่นร้อย 2 แผ่น' }));
+      var live = h('div', { class: 'live' }), msg = h('div', { class: 'fb', hidden: true, role: 'status' }), qa = h('div');
+      var equalized = false;
+      function total() { return A.count() + B.count(); }
+      function upd() { live.innerHTML = 'ระบายทั้งหมด <b>' + total() + '</b> ช่อง จาก 200 ช่อง'; }
+      var A = buildGrid({ interactive: true, onChange: upd }), B = buildGrid({ interactive: true, onChange: upd });
+      var eq = button('จัดให้เท่ากัน', 'ghost small', function () {
+        var n = total();
+        if (n !== 50) {
+          var d = Math.abs(50 - n);
+          msg.hidden = false; msg.className = 'fb info';
+          msg.textContent = 'ตอนนี้ระบาย ' + n + ' ช่อง เป้าหมาย 50 ' + (n < 50 ? 'ขาด' : 'เกิน') + 'อีก ' + d + ' ช่อง';
+          return;
+        }
+        A.setPainted(25); B.setPainted(25); equalized = true; msg.hidden = true; upd();
+      });
+      upd();
+      host.append(h('div', { class: 'prompt', text: 'มีแผ่นร้อย 2 แผ่นวางต่อกัน (200 ช่อง) ระบายทั้งหมด 50 ช่อง ส่วนที่ระบายเป็นร้อยละเท่าไรของทั้งหมด' }),
+        h('div', { class: 'twin' }, A.el, B.el), live, h('div', { class: 'acts' }, eq), msg, qa);
+      var rec = await ask(qa, {
+        itemId: 'C2', section: 'challenge', activity: 'C2', type: 'two-sheets', numbers: { part: 50, whole: 200 },
+        prompt: 'ส่วนที่ระบายเป็นร้อยละเท่าไรของทั้งหมด', fields: [{ suffix: '%' }], correct: [25], maxTries: 3,
+        hints: ['ร้อยละคือเทียบกับ 100 ช่อง แต่ตอนนี้ทั้งหมดมี 200 ช่อง', 'ถ้าแบ่ง 50 ช่องให้ 2 แผ่นเท่าๆ กัน แต่ละแผ่นได้กี่ช่อง', 'ทุก 100 ช่อง ระบาย 25 ช่อง'],
+        classify: function (v) { return v[0] === 50 ? ['M20'] : ['MX']; },
+        message: function (c) { return c[0] === 'M20' ? '50 ช่องจาก 200 ช่อง ไม่ใช่จาก 100 ช่อง' : null; },
+        solution: function () { return p('50/200 = 25/100 = ร้อยละ 25'); },
+        okMsg: '50/200 = 25/100 = ร้อยละ 25'
+      });
+      var st1 = A.stats(), st2 = B.stats();
+      rec.extra = { paintedTotal: total(), equalizedUsed: equalized, taps: st1.taps + st2.taps, barTaps: st1.barTaps + st2.barTaps }; save();
+      await ask(qa, {
+        itemId: 'C2b', section: 'challenge', activity: 'C2', type: 'one-sheet', numbers: { part: 50, whole: 100 },
+        prompt: 'ถ้าระบาย 50 ช่องในแผ่นเดียว (100 ช่อง) เป็นร้อยละเท่าไร ทำไมไม่เท่ากัน', fields: [{ suffix: '%' }], correct: [50], maxTries: 2,
+        classify: function (v) { return v[0] === 25 ? ['MX'] : ['MX']; },
+        message: function () { return p('50 ช่องจาก 100 ช่อง'); },
+        solution: function () { return p('50 ช่องจาก 100 ช่อง = ร้อยละ 50'); },
+        okMsg: '50 ช่องจาก 100 ช่อง = ร้อยละ 50 · 50 ช่องจาก 200 ช่อง = ร้อยละ 25'
+      });
+    });
+  });
+}
+
+function stEnd() {
+  return screen(function (host) {
+    session.completed = true; touchSession();
+    host.append(h('div', { class: 'big', text: 'จบภารกิจแล้ว' }));
+    host.append(h('div', { class: 'acts' }, h('a', { class: 'btn', href: 'index.html', style: 'text-decoration:none;display:inline-flex;align-items:center', text: 'กลับหน้ารวม' })));
+    return new Promise(function () { /* หยุดที่หน้านี้ */ });
+  });
+}
+
+/* ============================================================
+   ส่วนสำหรับพ่อ และตัวควบคุมลำดับ
+   ============================================================ */
+var STAGES = [
+  { id: 'basecheck', label: 'เช็คพื้นฐาน', run: stBase },
+  { id: 'precheck', label: 'เช็คก่อน', run: stPre },
+  { id: 'a1', label: 'แผ่นร้อย', run: stA1 },
+  { id: 'a2', label: 'สามชื่อ', run: stA2 },
+  { id: 'talk', label: 'คุยกัน', run: stTalk },
+  { id: 'kumon', label: 'ท่องซ้ำ', run: stKumon },
+  { id: 'practice', label: 'ฝึก', run: stPractice },
+  { id: 'challenge', label: 'ท้าทาย', run: stChallenge },
+  { id: 'end', label: 'จบ', run: stEnd }
+];
+var SEGS = [['เช็คก่อน', [0, 1]], ['แผ่นร้อย', [2]], ['สามชื่อ', [3]], ['คุยกัน', [4]], ['ท่องซ้ำ', [5]], ['ฝึก', [6]], ['ท้าทาย', [7, 8]]];
+var curStage = -1;
+function setProgress(i) {
+  curStage = i;
+  var prog = $('#prog'); prog.replaceChildren();
+  SEGS.forEach(function (s, k) {
+    var done = s[1][s[1].length - 1] < i, now = s[1].indexOf(i) >= 0;
+    prog.append(h('i', { class: now ? 'cur' : (done ? 'done' : '') }));
+    if (now) $('#sect').textContent = s[0];
+  });
+  refreshDad();
+}
+function refreshDad() {
+  var b = $('#dadBody'); if (!b) return;
+  b.replaceChildren();
+  b.append(h('h4', { text: 'กิจกรรมตอนนี้' }));
+  if (curGroup) b.append(h('div', { class: 'row' }, h('button', { type: 'button', text: 'ข้าม: ' + curGroup.label, onclick: skipCurrent })));
+  else b.append(h('p', { text: 'ไม่มีกิจกรรมที่ข้ามได้ในหน้านี้' }));
+  b.append(h('h4', { text: 'ไปที่ช่วง' }));
+  var row = h('div', { class: 'row' });
+  STAGES.forEach(function (s, i) {
+    row.append(h('button', { type: 'button', text: s.label, onclick: function () {
+      if (s.id === 'basecheck') forceBase = true;
+      if (s.id === 'kumon') forceKumon = true;
+      jumpTo(i);
+    } }));
+  });
+  b.append(row);
+  b.append(h('h4', { text: 'เช็คพื้นฐานของหน่วย (B1-B8)' }));
+  if (data.basecheck && data.basecheck.results) {
+    var recs = baseRecs();
+    b.append(h('p', { text: 'ตอบตรงเฉลย ' + data.basecheck.results.filter(function (r) { return r.correct; }).length + ' จาก 8 ข้อ' }));
+    b.append(h('ul', { class: 'clean' }, recs.map(function (t) { return h('li', { text: t }); })));
+  } else if (data.basecheck && data.basecheck.skipped) b.append(h('p', { text: 'ข้ามไปแล้ว' }));
+  else b.append(h('p', { text: 'ยังไม่ได้ทำ' }));
+  b.append(h('h4', { text: 'ครั้งนี้' }));
+  var info = [
+    'เส้นทาง: ' + (session.route === 'fast' ? 'ตามที่แนะนำ (ข้ามช่วงดูภาพ)' : 'ปกติ'),
+    'คำแนะนำจากเช็คก่อน: ' + (session.recommendation || 'ยังไม่มี'),
+    'เตรียมของจริง: ' + (session.prep || 'ยังไม่ถึง'),
+    'คุยกัน: ' + (session.talk || 'ยังไม่ถึง')
+  ];
+  b.append(h('ul', { class: 'clean' }, info.map(function (t) { return h('li', { text: t }); }), session.emphasis.map(function (t) { return h('li', { text: t }); })));
+  var last = data.setSummaries.length ? data.setSummaries[data.setSummaries.length - 1] : null;
+  if (last) {
+    b.append(h('h4', { text: 'ชุดฝึกล่าสุด' }));
+    var mis = Object.keys(last.misconceptions).map(function (c) { return c + ' x' + last.misconceptions[c]; }).join(', ') || 'ไม่มี';
+    var lines = [
+      'ถูกครั้งแรก ' + last.firstTryCorrect + ' จาก ' + last.size + ' ข้อ · ขอแผ่นร้อย (ไม่นับข้อแผ่นจาง) ' + last.gridAsks + ' ข้อ',
+      'เวลาเงียบมัธยฐาน: ' + (last.medianMs == null ? '-' : Math.round(last.medianMs / 1000) + ' วินาที'),
+      'ความเข้าใจผิดที่พบ: ' + mis,
+      last.full ? 'เกณฑ์คล่อง: ' + (last.mastered ? 'ผ่าน' : 'ยังไม่ผ่าน') : 'เส้นทางลัด 5 ข้อ: ' + (last.passedLesson ? 'ผ่านบท' : 'ยังไม่ผ่านบท')
+    ];
+    if (data.review.next) lines.push('ทบทวนครั้งถัดไป: ' + thaiDate(new Date(data.review.next + 'T12:00:00')));
+    b.append(h('ul', { class: 'clean' }, lines.map(function (t) { return h('li', { text: t }); })));
+  }
+  b.append(h('h4', { text: 'ท่องซ้ำ (คู่รวม 100)' }));
+  var k = data.kumon;
+  b.append(h('p', { text: 'ระดับ ' + (k.stage + 1) + ' จาก 3 · ถูกติดกัน ' + k.streak + ' · ดีที่สุด ' + k.best + (k.hidden ? ' · ซ่อนช่วงนี้แล้ว' : '') }));
+  if (k.hidden) b.append(h('div', { class: 'row' }, h('button', { type: 'button', text: 'เปิดท่องซ้ำกลับ', onclick: function () { k.hidden = false; k.finalPerfectDays = []; save(); refreshDad(); } })));
+  b.append(h('p', { html: 'ส่งออกผลได้ที่ <a href="index.html">หน้ารวมเรื่องร้อยละ</a> (ส่วนสำหรับพ่อ)' }));
+}
+
+async function main() {
+  refreshDad();
+  await screen(function (host) {
+    host.append(h('div', { class: 'big', text: 'ร้อยละคืออะไร' }), h('p', { class: 'lead', text: 'ภารกิจแรกของหน่วยร้อยละ' }));
+    return nextOnce(host, 'เริ่มเลย');
+  });
+  var i = 0;
+  while (i < STAGES.length) {
+    session.reachedStage = STAGES[i].id; touchSession(); setProgress(i);
+    try { await STAGES[i].run(); i++; }
+    catch (e) {
+      if (e instanceof CancelSignal && pendingJump != null) { i = pendingJump; pendingJump = null; }
+      else throw e;
+    }
+  }
+}
+main().catch(function (e) {
+  console.error(e);
+  stageEl.replaceChildren(h('div', { class: 'screen' }, h('p', { text: 'มีบางอย่างไม่ทำงาน ลองเปิดหน้านี้ใหม่อีกครั้ง' })));
+});
+})();
+</script>
+</body>
+</html>

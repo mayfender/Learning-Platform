@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้อยละ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#F2F7F3;--surface:#fff;--ink:#1F2B27;--ink2:#5A6B65;--line:#D9E3DD;--accent:#FF7A45;--accent-d:#E4602B;--accent-soft:#FFEDE3;--shadow:0 1px 2px rgba(20,40,30,.06),0 8px 24px rgba(20,40,30,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#111615;--surface:#1A2120;--ink:#EAF1EE;--ink2:#A3B4AD;--line:#2E3A36;--accent-soft:#3A241B;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai',system-ui,sans-serif;font-size:17px;line-height:1.6;padding:16px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-family:'Kodchasan','Noto Sans Thai',sans-serif;font-size:32px;margin:8px 0 4px}
+.sub{color:var(--ink2);margin:0 0 20px}
+.card{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;text-decoration:none;color:inherit;min-height:72px;border:2px solid transparent}
+.card:hover{border-color:var(--accent)}
+.num{flex:0 0 44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:'Kodchasan',sans-serif;font-weight:600}
+.card h2{font-family:'Kodchasan','Noto Sans Thai',sans-serif;font-size:20px;margin:0}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+.dad{margin-top:48px}
+.dad summary{cursor:pointer;display:inline-block;min-height:48px;padding:10px 14px;color:var(--ink2);list-style:none}
+.dad summary::-webkit-details-marker{display:none}
+.dad .inner{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:14px 18px;font-size:15px}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--accent-d);font:inherit;cursor:pointer}
+.btn:hover{background:var(--accent-soft)}
+#msg{margin-top:10px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ร้อยละ</h1>
+  <p class="sub">เรียนรู้ร้อยละด้วยแผ่นร้อย</p>
+  <a class="card" href="01-what-is-percent.html">
+    <span class="num">01</span>
+    <span><h2>ร้อยละคืออะไร</h2><p>แผ่นร้อย และสามชื่อ หนึ่งความหมาย</p></span>
+  </a>
+
+  <details class="dad">
+    <summary>สำหรับพ่อ</summary>
+    <div class="inner">
+      <p>ส่งออกผลของลูกเป็นไฟล์ JSON เพื่อส่งให้ Learning Designer วิเคราะห์ (ข้อมูลอยู่ในเครื่องนี้เท่านั้น ห้ามนำไฟล์เข้า repo)</p>
+      <button class="btn" id="exp" type="button">ส่งออกผล</button>
+      <div id="msg" role="status"></div>
+    </div>
+  </details>
+</div>
+<script>
+(function () {
+  var PAGES = ['01'];
+  document.getElementById('exp').addEventListener('click', function () {
+    var out = { topic: 'percent', exportedAt: new Date().toISOString(), pages: [] };
+    PAGES.forEach(function (n) {
+      try {
+        var raw = localStorage.getItem('lp:percent:' + n);
+        if (raw) { var d = JSON.parse(raw); d.page = n; if (d.items) d.items.sort(function (a, b) { return a.at < b.at ? -1 : 1; }); out.pages.push(d); }
+      } catch (e) { /* ข้าม */ }
+    });
+    var msg = document.getElementById('msg');
+    if (!out.pages.length) { msg.textContent = 'ยังไม่มีผลในเครื่องนี้'; return; }
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+    a.href = url; a.download = 'percent-results-' + Date.now() + '.json';
+    document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    msg.textContent = 'ส่งออกแล้ว';
+  });
+})();
+</script>
+</body>
+</html>
