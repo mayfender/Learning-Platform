@@ -183,6 +183,9 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:2px solid var(--li
 .dad .row button:hover{border-color:var(--accent)}
 .dad table{border-collapse:collapse;font-size:14px}
 .dad td,.dad th{border:1px solid var(--line);padding:3px 8px;text-align:left}
+.pv{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--teal);color:#fff;padding:6px 12px;font-size:15px}
+.pv[hidden]{display:none}
+.pv button{min-height:48px;padding:6px 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font:inherit;cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -200,12 +203,13 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:2px solid var(--li
   <a class="back" href="index.html" aria-label="กลับหน้ารวมเรื่องร้อยละ">&#8249;</a>
   <div><h1>ร้อยละคืออะไร</h1><div class="sect" id="sect"></div></div>
 </header>
+<div class="pv" id="pvBanner" hidden><span>โหมดพ่อ: ดูตัวอย่าง ไม่บันทึกผลลูก</span><button type="button" onclick="location.reload()">ออกจากโหมดพ่อ</button></div>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <main id="stage" class="stage"><div class="screen"><p>กำลังโหลด...</p></div></main>
 <noscript><p style="padding:16px">หน้านี้ต้องเปิด JavaScript</p></noscript>
 <details class="dad" id="dad">
   <summary>สำหรับพ่อ</summary>
-  <div class="inner" id="dadBody"></div>
+  <div class="inner"><div id="dadBody"></div><div id="dadPrev"></div></div>
 </details>
 <script>
 (function () {
@@ -280,7 +284,8 @@ var data = (function () {
   } catch (e) { /* เขียน/อ่านไม่ได้ ใช้ในหน่วยความจำต่อ */ }
   return newData();
 })();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ไม่ทำให้หน้าพัง */ } }
+var preview = false;
+function save() { if (preview) return; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ไม่ทำให้หน้าพัง */ } }
 var session = {
   sessionId: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
   startedAt: new Date().toISOString(), endedAt: null, part: 'part1', route: 'normal',
@@ -288,8 +293,12 @@ var session = {
   recommendation: null, choice: null, emphasis: [],
   screen: { w: window.innerWidth, h: window.innerHeight }, userAgent: navigator.userAgent
 };
-data.sessions.push(session); save();
-function touchSession() { session.endedAt = new Date().toISOString(); save(); }
+var sessionRegistered = false;
+function touchSession() {
+  if (preview) return;
+  if (!sessionRegistered) { sessionRegistered = true; data.sessions.push(session); }
+  session.endedAt = new Date().toISOString(); save();
+}
 
 /* เวลาเงียบ: ไม่แสดงให้ลูกเห็น */
 var timers = new Set();
@@ -833,6 +842,21 @@ function baseRecs() {
   if (!out.length) out.push('ไม่มีข้อเสนอเพิ่มเติม');
   return out;
 }
+function routeScreen(host, allOk) {
+  if (allOk) {
+    host.append(h('h2', { text: 'พร้อมแล้ว' }), h('p', { class: 'lead', text: 'ทางที่แนะนำ: ข้ามช่วงดูภาพ ไปช่วงนึกเอง' }));
+    return new Promise(function (resolve) {
+      var done = false;
+      function pick(route, label) { return function () { if (done) return; done = true; session.route = route; session.choice = label; touchSession(); resolve(); }; }
+      host.append(h('div', { class: 'acts' },
+        button('ไปตามที่แนะนำ', '', pick('fast', 'recommended')),
+        button('เรียนตามปกติ', 'ghost', pick('normal', 'normal'))));
+    });
+  }
+  session.route = 'normal'; session.choice = 'normal'; touchSession();
+  host.append(h('h2', { text: 'ขอบคุณ ไปเริ่มภารกิจกัน' }));
+  return nextOnce(host, 'เริ่มภารกิจ');
+}
 function stPre() {
   return group('precheck', 'เช็คก่อน', async function () {
     var recs = [];
@@ -848,21 +872,7 @@ function stPre() {
     if (wr('P2') || wr('P4')) session.emphasis.push('เน้น A2 การ์ด 3 ชื่อ');
     session.recommendation = allOk ? 'skip-see-fade' : 'normal';
     touchSession();
-    await screen(function (host) {
-      if (allOk) {
-        host.append(h('h2', { text: 'พร้อมแล้ว' }), h('p', { class: 'lead', text: 'ทางที่แนะนำ: ข้ามช่วงดูภาพ ไปช่วงนึกเอง' }));
-        return new Promise(function (resolve) {
-          var done = false;
-          function pick(route, label) { return function () { if (done) return; done = true; session.route = route; session.choice = label; touchSession(); resolve(); }; }
-          host.append(h('div', { class: 'acts' },
-            button('ไปตามที่แนะนำ', '', pick('fast', 'recommended')),
-            button('เรียนตามปกติ', 'ghost', pick('normal', 'normal'))));
-        });
-      }
-      session.route = 'normal'; session.choice = 'normal'; touchSession();
-      host.append(h('h2', { text: 'ขอบคุณ ไปเริ่มภารกิจกัน' }));
-      return nextOnce(host, 'เริ่มภารกิจ');
-    });
+    await screen(function (host) { return routeScreen(host, allOk); });
   }).then(function (r) { if (r && r.skipped) { session.recommendation = 'skipped'; session.route = 'normal'; touchSession(); } });
 }
 
@@ -1038,21 +1048,20 @@ async function a1See() {
   }
   await screen(puzzle);
 }
+function qF4b() { return {
+      itemId: 'A1-F4b', section: 'understand', activity: 'A1', phase: 'fade', type: 'remaining', numbers: { percent: 90 },
+      prompt: 'ส่วนที่ไม่ระบายเป็นร้อยละเท่าไร', pic: { kind: 'grid', n: 90 }, show: 'always',
+      fields: [{ suffix: '%' }], correct: [10],
+      classify: function (v) { return classifyRemain(90, v[0]); }, message: function (c) { return msgRemain(90, c); },
+      solution: function () { return solRemain(90); }, okMsg: 'ใช้ 100 เป็นทั้งหมด แล้วหาส่วนที่เหลือ'
+    }; }
 async function a1Fade() {
   var F = [{ id: 'A1-F1', n: 60 }, { id: 'A1-F2', n: 35 }, { id: 'A1-F3', n: 8 }, { id: 'A1-F4', n: 90 }];
   for (var i = 0; i < F.length; i++) {
     var f = F[i];
     await screen(function (host) { return ask(host, qGrid({ id: f.id, phase: 'fade', n: f.n, show: 'flash', flashMs: 2000, peekMax: 1, progress: { i: i, n: F.length } })); });
   }
-  await screen(function (host) {
-    return ask(host, {
-      itemId: 'A1-F4b', section: 'understand', activity: 'A1', phase: 'fade', type: 'remaining', numbers: { percent: 90 },
-      prompt: 'ส่วนที่ไม่ระบายเป็นร้อยละเท่าไร', pic: { kind: 'grid', n: 90 }, show: 'always',
-      fields: [{ suffix: '%' }], correct: [10],
-      classify: function (v) { return classifyRemain(90, v[0]); }, message: function (c) { return msgRemain(90, c); },
-      solution: function () { return solRemain(90); }, okMsg: 'ใช้ 100 เป็นทั้งหมด แล้วหาส่วนที่เหลือ'
-    });
-  });
+  await screen(function (host) { return ask(host, qF4b()); });
 }
 function qBarsCells(id, n) {
   var k = Math.floor(n / 10), r = n % 10;
@@ -1066,7 +1075,12 @@ function qBarsCells(id, n) {
     solution: function () { return p(chunkText(n)); }
   };
 }
-async function a1Imagine() {
+function qImagery() { return {
+      itemId: 'A1-I3-IMG', section: 'understand', activity: 'A1', phase: 'imagine', type: 'imagery', numbers: { percent: 64 },
+      survey: true, prompt: 'ตอนคิดร้อยละ 64 ในหัวหนูเห็นอะไร',
+      options: ['เห็นแผ่นร้อย', 'เห็นแบตมือถือ', 'เห็นตัวเลขเฉยๆ', 'บอกไม่ถูก'].map(function (t) { return { label: t }; })
+    }; }
+function a1ImagineQs() {
   var qs = [
     qBarsCells('A1-I1', 72),
     {
@@ -1078,17 +1092,16 @@ async function a1Imagine() {
     },
     qBarsCells('A1-I3', 9)
   ];
+  qs.forEach(function (q, i) { q.progress = { i: i, n: qs.length }; });
+  return qs;
+}
+async function a1Imagine() {
+  var qs = a1ImagineQs();
   for (var i = 0; i < qs.length; i++) {
-    var q = qs[i]; q.progress = { i: i, n: qs.length };
+    var q = qs[i];
     await screen(function (host) { return ask(host, q); });
   }
-  await screen(function (host) {
-    return ask(host, {
-      itemId: 'A1-I3-IMG', section: 'understand', activity: 'A1', phase: 'imagine', type: 'imagery', numbers: { percent: 64 },
-      survey: true, prompt: 'ตอนคิดร้อยละ 64 ในหัวหนูเห็นอะไร',
-      options: ['เห็นแผ่นร้อย', 'เห็นแบตมือถือ', 'เห็นตัวเลขเฉยๆ', 'บอกไม่ถูก'].map(function (t) { return { label: t }; })
-    });
-  });
+  await screen(function (host) { return ask(host, qImagery()); });
 }
 function a1Summary(host) {
   host.append(h('h2', { text: 'สรุป' }), h('div', { class: 'rule', html:
@@ -1249,7 +1262,7 @@ function a2Why(host) {
   host.append(h('div', { class: 'acts' }, show), box, nb);
   return prom;
 }
-async function a2FadeImagine() {
+function a2Qs() {
   var qs = [
     {
       itemId: 'A2-I1', section: 'understand', activity: 'A2', phase: 'imagine', type: 'meaning', numbers: { percent: 100 },
@@ -1277,6 +1290,10 @@ async function a2FadeImagine() {
   qs[1].pic = { kind: 'grid', n: 25 };
   qs.forEach(function (q, i) { q.progress = { i: i, n: qs.length }; });
   qs[3].flashMs = 2000; qs[3].peekMax = 1;
+  return qs;
+}
+async function a2FadeImagine() {
+  var qs = a2Qs();
   for (var i = 0; i < qs.length; i++) {
     var q = qs[i];
     await screen(function (host) { return ask(host, q); });
@@ -1325,6 +1342,17 @@ function stTalk() {
 /* ============================================================
    ท่องซ้ำ (Kumon) คู่รวม 100
    ============================================================ */
+function kumonQ(x) {
+  var k = data.kumon;
+  return {
+    itemId: 'K-' + x, section: 'kumon', activity: 'kumon', phase: '', type: 'complement', numbers: { percent: x },
+    header: h('div', { class: 'pcap', style: 'text-align:left', text: 'ถูกติดกัน ' + k.streak + ' ข้อ · ดีที่สุด ' + k.best + ' ข้อ' }),
+    prompt: 'อีกกี่ช่องถึงเต็มแผ่น', pic: { kind: 'grid', n: x }, show: 'flash', flashMs: 1500, peekMax: 0,
+    fields: [{ suffix: 'ช่อง' }], correct: [100 - x], maxTries: 1,
+    classify: function (v) { return classifyRemain(x, v[0]); },
+    solution: function () { return p(x + ' + ' + (100 - x) + ' = 100') + bondHTML(100, x, 100 - x); }
+  };
+}
 function stKumon() {
   var k = data.kumon;
   if (k.hidden && !forceKumon) return Promise.resolve();
@@ -1341,16 +1369,7 @@ function stKumon() {
     var right = 0;
     for (var i = 0; i < xs.length; i++) {
       var x = xs[i];
-      var rec = await screen(function (host) {
-        return ask(host, {
-          itemId: 'K-' + x, section: 'kumon', activity: 'kumon', phase: '', type: 'complement', numbers: { percent: x },
-          header: h('div', { class: 'pcap', style: 'text-align:left', text: 'ถูกติดกัน ' + k.streak + ' ข้อ · ดีที่สุด ' + k.best + ' ข้อ' }),
-          prompt: 'อีกกี่ช่องถึงเต็มแผ่น', pic: { kind: 'grid', n: x }, show: 'flash', flashMs: 1500, peekMax: 0,
-          fields: [{ suffix: 'ช่อง' }], correct: [100 - x], maxTries: 1,
-          classify: function (v) { return classifyRemain(x, v[0]); },
-          solution: function () { return p(x + ' + ' + (100 - x) + ' = 100') + bondHTML(100, x, 100 - x); }
-        });
-      });
+      var rec = await screen(function (host) { return ask(host, kumonQ(x)); });
       if (rec.firstTryCorrect) { right++; k.streak++; if (k.streak > k.best) k.best = k.streak; } else k.streak = 0;
       save();
     }
@@ -1479,20 +1498,9 @@ function stPractice() {
 /* ============================================================
    ท้าทาย (ข้ามได้)
    ============================================================ */
-function stChallenge() {
-  return group('challenge', 'ท้าทาย', async function () {
-    var go = await screen(function (host) {
-      host.append(h('h2', { text: 'ท้าทาย' }), h('p', { class: 'lead', text: 'ปริศนา 2 ข้อ ข้ามได้' }));
-      return new Promise(function (resolve) {
-        var done = false;
-        function pick(v) { return function () { if (done) return; done = true; resolve(v); }; }
-        host.append(h('div', { class: 'acts' }, button('ลองดู', '', pick(true)), button('ข้าม', 'ghost', pick(false))));
-      });
-    });
-    if (!go) { session.skips.push({ group: 'challenge', at: new Date().toISOString() }); touchSession(); return; }
-    var c1States = range(100).map(function (i) { return i < 35 ? 1 : (i < 80 ? 2 : 3); });
-    await screen(function (host) {
-      return ask(host, {
+function c1Screen(host) {
+      var c1States = range(100).map(function (i) { return i < 35 ? 1 : (i < 80 ? 2 : 3); });
+    return ask(host, {
         itemId: 'C1', section: 'challenge', activity: 'C1', type: 'three-colors', numbers: { orange: 35, diff: 10 },
         prompt: 'แผ่นร้อยระบาย 3 สี สีส้มร้อยละ 35 สีฟ้ามากกว่าสีส้ม 10 ช่อง ที่เหลือเป็นสีเขียว สีเขียวเป็นร้อยละเท่าไร',
         pic: { kind: 'grid', n: 35, caption: 'สีส้ม ร้อยละ 35' }, revealPic: { kind: 'grid', states: c1States, caption: 'ส้ม 35 · ฟ้า 45 · เขียว 20' }, show: 'always',
@@ -1502,8 +1510,8 @@ function stChallenge() {
         solution: function () { return p('ฟ้า 35 + 10 = 45') + p('ส้ม + ฟ้า = 80') + p('เขียว = 100 − 80 = <b>ร้อยละ 20</b>'); },
         okMsg: 'ฟ้า 35 + 10 = 45, ส้ม + ฟ้า = 80, เขียว = 100 − 80 = ร้อยละ 20'
       });
-    });
-    await screen(async function (host) {
+}
+async function c2Screen(host) {
       host.append(h('h2', { text: 'แผ่นร้อย 2 แผ่น' }));
       var live = h('div', { class: 'live' }), msg = h('div', { class: 'fb', hidden: true, role: 'status' }), qa = h('div');
       var equalized = false;
@@ -1542,7 +1550,20 @@ function stChallenge() {
         solution: function () { return p('50 ช่องจาก 100 ช่อง = ร้อยละ 50'); },
         okMsg: '50 ช่องจาก 100 ช่อง = ร้อยละ 50 · 50 ช่องจาก 200 ช่อง = ร้อยละ 25'
       });
+}
+function stChallenge() {
+  return group('challenge', 'ท้าทาย', async function () {
+    var go = await screen(function (host) {
+      host.append(h('h2', { text: 'ท้าทาย' }), h('p', { class: 'lead', text: 'ปริศนา 2 ข้อ ข้ามได้' }));
+      return new Promise(function (resolve) {
+        var done = false;
+        function pick(v) { return function () { if (done) return; done = true; resolve(v); }; }
+        host.append(h('div', { class: 'acts' }, button('ลองดู', '', pick(true)), button('ข้าม', 'ghost', pick(false))));
+      });
     });
+    if (!go) { session.skips.push({ group: 'challenge', at: new Date().toISOString() }); touchSession(); return; }
+    await screen(c1Screen);
+    await screen(c2Screen);
   });
 }
 
@@ -1558,7 +1579,14 @@ function stEnd() {
 /* ============================================================
    ส่วนสำหรับพ่อ และตัวควบคุมลำดับ
    ============================================================ */
+function stStart() {
+  return screen(function (host) {
+    host.append(h('div', { class: 'big', text: 'ร้อยละคืออะไร' }), h('p', { class: 'lead', text: 'ภารกิจแรกของหน่วยร้อยละ' }));
+    return nextOnce(host, 'เริ่มเลย');
+  });
+}
 var STAGES = [
+  { id: 'start', label: 'หน้าเริ่ม', run: stStart },
   { id: 'basecheck', label: 'เช็คพื้นฐาน', run: stBase },
   { id: 'precheck', label: 'เช็คก่อน', run: stPre },
   { id: 'a1', label: 'แผ่นร้อย', run: stA1 },
@@ -1569,15 +1597,15 @@ var STAGES = [
   { id: 'challenge', label: 'ท้าทาย', run: stChallenge },
   { id: 'end', label: 'จบ', run: stEnd }
 ];
-var SEGS = [['เช็คก่อน', [0, 1]], ['แผ่นร้อย', [2]], ['สามชื่อ', [3]], ['คุยกัน', [4]], ['ท่องซ้ำ', [5]], ['ฝึก', [6]], ['ท้าทาย', [7, 8]]];
+var SEGS = [['เช็คก่อน', [0, 1, 2]], ['แผ่นร้อย', [3]], ['สามชื่อ', [4]], ['คุยกัน', [5]], ['ท่องซ้ำ', [6]], ['ฝึก', [7]], ['ท้าทาย', [8, 9]]];
 var curStage = -1;
 function setProgress(i) {
   curStage = i;
   var prog = $('#prog'); prog.replaceChildren();
-  SEGS.forEach(function (s, k) {
+  SEGS.forEach(function (s) {
     var done = s[1][s[1].length - 1] < i, now = s[1].indexOf(i) >= 0;
     prog.append(h('i', { class: now ? 'cur' : (done ? 'done' : '') }));
-    if (now) $('#sect').textContent = s[0];
+    if (now) $('#sect').textContent = i === 0 ? '' : s[0];
   });
   refreshDad();
 }
@@ -1587,7 +1615,7 @@ function refreshDad() {
   b.append(h('h4', { text: 'กิจกรรมตอนนี้' }));
   if (curGroup) b.append(h('div', { class: 'row' }, h('button', { type: 'button', text: 'ข้าม: ' + curGroup.label, onclick: skipCurrent })));
   else b.append(h('p', { text: 'ไม่มีกิจกรรมที่ข้ามได้ในหน้านี้' }));
-  b.append(h('h4', { text: 'ไปที่ช่วง' }));
+  b.append(h('h4', { text: 'ไปที่ช่วง (ทำต่อ และบันทึกผลจริง)' }));
   var row = h('div', { class: 'row' });
   STAGES.forEach(function (s, i) {
     row.append(h('button', { type: 'button', text: s.label, onclick: function () {
@@ -1632,18 +1660,113 @@ function refreshDad() {
   b.append(h('p', { html: 'ส่งออกผลได้ที่ <a href="index.html">หน้ารวมเรื่องร้อยละ</a> (ส่วนสำหรับพ่อ)' }));
 }
 
-async function main() {
-  refreshDad();
-  await screen(function (host) {
-    host.append(h('div', { class: 'big', text: 'ร้อยละคืออะไร' }), h('p', { class: 'lead', text: 'ภารกิจแรกของหน่วยร้อยละ' }));
-    return nextOnce(host, 'เริ่มเลย');
+/* ---------- โหมดพ่อ: ดูทุกหน้าโดยไม่บันทึกผล ---------- */
+var previewFn = null, previewSet = null, previewFast = null;
+function runPreview(fn) {
+  preview = true; $('#pvBanner').hidden = false;
+  previewFn = fn; pendingJump = -1;
+  if (cur) { var e = cur; runCleanups(e); e.reject(new CancelSignal()); }
+}
+function pvAsk(make) { return function () { return screen(function (host) { return ask(host, make()); }); }; }
+function pvSet(full) {
+  if (full) { if (!previewSet) previewSet = genSet(true); return previewSet; }
+  if (!previewFast) previewFast = genSet(false);
+  return previewFast;
+}
+function pvRunSet(full) {
+  return async function () {
+    var set = pvSet(full);
+    for (var i = 0; i < set.items.length; i++) {
+      var q = practiceQ(set.items[i], i, set.items.length);
+      await screen(function (host) { return ask(host, q); });
+    }
+  };
+}
+function pvKumon(xs) {
+  return async function () {
+    await screen(function (host) {
+      host.append(h('h2', { text: 'คู่รวม 100' }), h('p', { class: 'lead', text: 'แผ่นร้อยจะโผล่แป๊บเดียว ตอบว่าอีกกี่ช่องถึงเต็มแผ่น' }));
+      return nextOnce(host, 'เริ่ม');
+    });
+    for (var i = 0; i < xs.length; i++) { var x = xs[i]; await screen(function (host) { return ask(host, kumonQ(x)); }); }
+  };
+}
+function previewEntries() {
+  var G = [], F4 = [{ id: 'A1-F1', n: 60 }, { id: 'A1-F2', n: 35 }, { id: 'A1-F3', n: 8 }, { id: 'A1-F4', n: 90 }];
+  function add(g, label, fn) {
+    var x = G.filter(function (k) { return k.name === g; })[0];
+    if (!x) { x = { name: g, items: [] }; G.push(x); }
+    x.items.push({ label: label, fn: fn });
+  }
+  add('เช็คพื้นฐาน', 'หน้าแรก', function () { return screen(function (host) { host.append(h('h2', { text: 'ภารกิจอุ่นเครื่อง' }), h('p', { class: 'lead', text: '8 ข้อสั้นๆ ตอบเท่าที่ทำได้' })); return nextOnce(host, 'เริ่ม'); }); });
+  BASECHECK.forEach(function (b, i) { add('เช็คพื้นฐาน', b.id, pvAsk(function () { return neutralQ(b, i, BASECHECK.length, 'basecheck'); })); });
+  PRECHECK.forEach(function (b, i) { add('เช็คก่อน', b.id, pvAsk(function () { return neutralQ(b, i, PRECHECK.length, 'precheck'); })); });
+  add('เช็คก่อน', 'หน้าเลือกทาง (ถูกครบ)', function () { return screen(function (host) { return routeScreen(host, true); }); });
+  add('เช็คก่อน', 'หน้าต่อไป (ไม่ครบ)', function () { return screen(function (host) { return routeScreen(host, false); }); });
+  add('A1 ระยะเห็น', 'เตรียมของจริง (พ่อ)', prepScreen);
+  add('A1 ระยะเห็น', 'แท่งซ้อนเป็นแผ่นร้อย + กฎ', function () { return screen(introStack); });
+  PAINT_TARGETS.forEach(function (sp) { add('A1 ระยะเห็น', 'ระบาย ' + sp.t, function () { return screen(function (host) { return paintTask(host, sp); }); }); });
+  add('A1 ระยะเห็น', 'ปริศนา 3 แผ่น', function () { return screen(puzzle); });
+  F4.forEach(function (f, i) { add('A1 ภาพจาง', f.id, pvAsk(function () { return qGrid({ id: f.id, phase: 'fade', n: f.n, show: 'flash', flashMs: 2000, peekMax: 1, progress: { i: i, n: 4 } }); })); });
+  add('A1 ภาพจาง', 'A1-F4 ข้อต่อ (ส่วนที่ไม่ระบาย)', pvAsk(qF4b));
+  a1ImagineQs().forEach(function (q, i) { add('A1 นึกเอง', q.itemId, pvAsk(function () { return a1ImagineQs()[i]; })); });
+  add('A1 นึกเอง', 'ในหัวเห็นอะไร', pvAsk(qImagery));
+  add('A1 นึกเอง', 'สรุป A1', function () { return screen(a1Summary); });
+  add('A2', 'การ์ด 3 ชื่อ (หน้าแรก)', function () { return screen(a2Intro); });
+  add('A2', 'เกมจับคู่', function () { return screen(matchGame); });
+  add('A2', 'ทำไม 7/10', function () { return screen(a2Why); });
+  a2Qs().forEach(function (q, i) { add('A2', q.itemId, pvAsk(function () { return a2Qs()[i]; })); });
+  add('A2', 'สรุป A2', function () { return screen(a2Summary); });
+  add('คุยกัน', 'บทพูดสำหรับพ่อ', stTalk);
+  add('ท่องซ้ำ', 'ระดับ 1 (10, 20, ... 90)', pvKumon([10, 20, 30, 40, 50, 60, 70, 80, 90]));
+  add('ท่องซ้ำ', 'ระดับ 2 (15, 25, ... 95)', pvKumon([15, 25, 35, 45, 55, 65, 75, 85, 95]));
+  add('ท่องซ้ำ', 'ระดับ 3 (ตัวเลขอื่น)', pvKumon([13, 27, 38, 42, 56, 61, 74, 89, 85]));
+  add('ฝึก', 'ตัวอย่างเต็ม (47)', function () { return screen(workedExample); });
+  var set = pvSet(true);
+  set.items.forEach(function (it, i) { add('ฝึก', 'ข้อ ' + (i + 1), pvAsk(function () { return practiceQ(set.items[i], i, set.items.length); })); });
+  add('ฝึก', 'ทั้งชุด 10 ข้อ ตามลำดับ', pvRunSet(true));
+  add('ฝึก', 'ชุดทางลัด 5 ข้อ', pvRunSet(false));
+  add('ท้าทาย', 'หน้าเลือก', function () {
+    return screen(function (host) {
+      host.append(h('h2', { text: 'ท้าทาย' }), h('p', { class: 'lead', text: 'ปริศนา 2 ข้อ ข้ามได้' }), h('div', { class: 'acts' }, button('ลองดู', ''), button('ข้าม', 'ghost')));
+      return new Promise(function () { });
+    });
   });
+  add('ท้าทาย', 'C1 แผ่นร้อย 3 สี', function () { return screen(c1Screen); });
+  add('ท้าทาย', 'C2 แผ่นร้อย 2 แผ่น', function () { return screen(c2Screen); });
+  add('จบ', 'หน้าจบ', stEnd);
+  return G;
+}
+function buildPreview() {
+  var box = $('#dadPrev'); box.replaceChildren();
+  box.append(h('h4', { text: 'ดูทุกหน้า (โหมดพ่อ ไม่บันทึกผลลูก)' }),
+    h('p', { text: 'กดหน้าที่ต้องการ ระบบจะเข้าโหมดดูตัวอย่าง ไม่เขียนข้อมูลลง localStorage และไม่นับความคืบหน้า กด "ออกจากโหมดพ่อ" ที่แถบด้านบนเพื่อกลับไปเริ่มใหม่ (ข้อมูลของลูกเหมือนเดิม)' }));
+  previewEntries().forEach(function (g) {
+    var d = h('details', null, h('summary', { text: g.name, style: 'min-height:48px;padding:10px 0;cursor:pointer' }));
+    var row = h('div', { class: 'row' });
+    g.items.forEach(function (it) { row.append(h('button', { type: 'button', text: it.label, onclick: function () { runPreview(it.fn); } })); });
+    d.append(row); box.append(d);
+  });
+  box.append(h('div', { class: 'row' }, h('button', { type: 'button', text: 'สุ่มชุดฝึกตัวอย่างใหม่', onclick: function () { previewSet = null; previewFast = null; buildPreview(); } })));
+}
+function previewLoop() {
+  var f = previewFn; previewFn = null;
+  return f().then(function () {
+    return screen(function (host) { host.append(h('p', { class: 'lead', text: 'จบหน้านี้ เลือกหน้าอื่นจากส่วนสำหรับพ่อ' })); return new Promise(function () { }); });
+  });
+}
+async function main() {
+  refreshDad(); buildPreview();
   var i = 0;
   while (i < STAGES.length) {
-    session.reachedStage = STAGES[i].id; touchSession(); setProgress(i);
-    try { await STAGES[i].run(); i++; }
-    catch (e) {
-      if (e instanceof CancelSignal && pendingJump != null) { i = pendingJump; pendingJump = null; }
+    try {
+      if (previewFn) await previewLoop();
+      else {
+        session.reachedStage = STAGES[i].id; if (i > 0) touchSession(); setProgress(i);
+        await STAGES[i].run(); i++;
+      }
+    } catch (e) {
+      if (e instanceof CancelSignal && pendingJump != null) { if (pendingJump >= 0) i = pendingJump; pendingJump = null; }
       else throw e;
     }
   }
