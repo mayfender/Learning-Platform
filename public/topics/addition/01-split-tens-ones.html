@@ -349,6 +349,7 @@ const ruleCard=(txt)=>card('',`<div class="rule">${txt}</div>`,'ต่อไป'
 function ask(q){
   return new Promise((resolve,reject)=>{
     const mode=q.mode||'learn', st=q.st||{};
+    q.flash=null;q.replay=false; // ไม่ใช้แฟลช/ซ่อนภาพ: ภาพอยู่บนจอตลอดข้อ (พ่อสั่ง 2026-11-06)
     const rec=Object.assign({itemId:q.id,section:q.section||'understand',activity:q.activity||null,stage:q.stage||'',kind:q.kind||'fields',prompt:q.promptText||null,a:q.a??null,b:q.b??null,expected:q.expected??null,tensSum:q.tensSum??null,onesSum:q.onesSum??null,regroup:q.regroup??null,attempts:[],firstCorrect:null,secondCorrect:null,solutionShown:false,misconceptions:[],silentMs:null,timeValid:true,replays:0,rowRequested:false,rowOpenedBySystem:false,hintLevel:null,startedAt:new Date().toISOString()},q.meta||{});
     const maxAtt=q.max||(mode==='free'?99:(mode==='quiet'||mode==='record'?1:2));
     let phase='answer',badKeys=[],vals={},active=null,rowShow=!!q.rowInit,replays=0,attempt=0,selOpt=null,tStart=performance.now(),hidden=false,done=false,flashTok=0;
@@ -941,7 +942,7 @@ async function runPractice(part,n){
   const label=part===1?'ฝึกให้คล่อง · ตอน 1':'ฝึกให้คล่อง · ตอน 2';
   const setRec={setId:'PR'+part+'-'+Date.now().toString(36),part:'part'+part,date:todayStr(),startedAt:new Date().toISOString(),size:n,items:[]};
   await act('PR'+part,label,async()=>{
-    await card('ฝึกให้คล่อง',`<p style="text-align:center">${n} ข้อ ตอบด้วยแป้นตัวเลข ${n===10?'3 ข้อแรกมีแถวแยกหลัก (แฟลช 1.5 วินาที) ข้อหลังๆ ถ้าอยากได้ตัวช่วย กด "ขอแถวแยกหลัก" ได้':'ข้อไหนอยากได้ตัวช่วย กด "ขอแถวแยกหลัก" ได้'}</p>`,'เริ่ม');
+    await card('ฝึกให้คล่อง',`<p style="text-align:center">${n} ข้อ ตอบด้วยแป้นตัวเลข ${n===10?'3 ข้อแรกมีแถวแยกหลัก ข้อหลังๆ ถ้าอยากได้ตัวช่วย กด "ขอแถวแยกหลัก" ได้':'ข้อไหนอยากได้ตัวช่วย กด "ขอแถวแยกหลัก" ได้'}</p>`,'เริ่ม');
     const list=makePracticeSet(part,n);
     for(let i=0;i<list.length;i++){
       const [a,b]=list[i];setCrumb(`${label} · ข้อ ${i+1}/${list.length}`);
