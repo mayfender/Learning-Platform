@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 4: Past perfect and past simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme:light dark; --bg:#F2F7F3; --panel:#fff; --text:#24302b; --muted:#5d6b64; --line:#d5ded8; --accent:#FF7A45; --ok:#1f6f62; --note:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --muted:#a3b0aa; --line:#414a46; --ok:#5fc9b8; --note:#e8bc6a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Noto Sans',system-ui,sans-serif; line-height:1.55; overflow-wrap:break-word; }
+  h1, h2, h3 { font-family:'Kodchasan','Noto Sans',system-ui,sans-serif; margin:0; line-height:1.35; }
+  [hidden] { display:none !important; }
+  button, .button { font:inherit; color:var(--text); background:var(--panel); border:2px solid var(--line); border-radius:12px; min-height:48px; min-width:48px; padding:8px 16px; cursor:pointer; touch-action:manipulation; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+  .primary { background:var(--accent); border-color:var(--accent); color:#24160f; font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .wrap { max-width:720px; margin:0 auto; padding:12px; }
+  header h1 { font-size:1.15rem; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:8px 0; }
+  .nav { display:flex; gap:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .position { color:var(--muted); font-size:.9rem; }
+  .instruction { margin:4px 0 0; font-weight:600; }
+  .hint { margin:0; color:var(--muted); font-size:.95rem; }
+  .sentence { font-size:1.3rem; line-height:2.4; margin:10px 0; }
+  .gap { display:inline-block; min-width:4em; border-bottom:2px solid var(--muted); vertical-align:baseline; }
+  input { font:inherit; color:var(--text); background:var(--bg); border:2px solid var(--muted); border-radius:10px; min-height:48px; width:min(100%,14em); padding:4px 10px; }
+  input:focus { outline:3px solid var(--accent); outline-offset:1px; }
+  .options { display:grid; gap:8px; margin:8px 0; }
+  .options button[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); font-weight:600; }
+  .action { width:100%; margin-top:8px; font-size:1.1rem; }
+  .result { border-top:2px solid var(--line); margin-top:12px; padding-top:8px; }
+  .result p { margin:6px 0; }
+  .verdict { color:var(--ok); font-weight:700; font-size:1.15rem; }
+  .full { font-size:1.15rem; }
+  .full b { color:var(--ok); }
+  .yours { color:var(--note); }
+  .tense-name { display:inline-block; border:2px solid var(--line); border-radius:999px; padding:2px 14px; font-weight:600; }
+  .done { text-align:center; }
+  .done .button, .done button { margin:6px; }
+  .overlay { position:fixed; inset:0; z-index:5; background:var(--bg); display:flex; flex-direction:column; }
+  .overlay .mapbar { display:flex; justify-content:flex-end; padding:8px 12px; border-bottom:1px solid var(--line); }
+  .overlay iframe { flex:1; width:100%; border:0; }
+  body.map-open { overflow:hidden; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Page 4: Past perfect and past simple</h1>
+    <div class="bar">
+      <span class="nav"><button type="button" id="openMap">Tense map</button></span>
+      <a class="button" href="index.html">All pages</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="current"></section>
+    <section class="card done" id="done" hidden>
+      <h2>You have finished all 20 questions.</h2>
+      <p><button type="button" class="primary" id="again">Do this page again</button> <a class="button" href="index.html">All pages</a></p>
+    </section>
+    <section id="history"></section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Tense map" hidden>
+  <div class="mapbar"><button type="button" class="primary" id="closeMap">Close</button></div>
+  <iframe id="mapFrame" title="Tense map"></iframe>
+</div>
+
+<script>
+'use strict';
+const PAGE_ID = 'P4';
+// From Lesson Spec ENG-TENSE-01 section 6
+const ITEMS = [
+  {"id":"P4-1","type":"build","q":"The train ____ (leave) before we got to the station.","expected":"had left","tense":"Past perfect","why":"Two past actions: first the train left, then we got there.","label":"Past perfect"},
+  {"id":"P4-2","type":"build","q":"I ____ (not / meet) her before that day.","expected":"had not met","tense":"Past perfect","why":"We are looking back from \"that day\" to the time before it.","label":"Past perfect, negative","alts":["hadn't met"]},
+  {"id":"P4-3","type":"build","q":"____ (they / eat) before they came?","expected":"Had they eaten","tense":"Past perfect","why":"Two past actions: did the eating come first?","label":"Past perfect, question"},
+  {"id":"P4-4","type":"build","q":"She ____ (study) for two hours when the lights went out.","expected":"had been studying","tense":"Past perfect continuous","why":"The studying went on for two hours, up to the moment the lights went out.","label":"Past perfect continuous"},
+  {"id":"P4-5","type":"build","q":"My legs hurt because I ____ (dance) all evening.","expected":"had been dancing","tense":"Past perfect continuous","why":"The dancing came first and went on for a long time. Then my legs hurt.","label":"Past perfect continuous"},
+  {"id":"P4-6","type":"build","q":"How long ____ (you / wait) when the bus finally came?","expected":"had you been waiting","tense":"Past perfect continuous","why":"This asks how long the waiting went on, up to the moment the bus came.","label":"Past perfect continuous, question"},
+  {"id":"P4-7","type":"choose","q":"When we got to the cinema, the film ____, so we missed the beginning.","expected":"had already started","tense":"Past perfect","why":"The film started first. Then we got there.","options":[{"text":"already starts","code":"E11"},{"text":"was already start","code":"E2"},{"text":"had already started"}]},
+  {"id":"P4-8","type":"choose","q":"I was sad because my team ____ every match that season.","expected":"had lost","tense":"Past perfect","why":"The matches came before the sad feeling, and both are in the past.","options":[{"text":"has lost","code":"E11"},{"text":"had lost"},{"text":"had lose","code":"E5"}]},
+  {"id":"P4-9","type":"choose","q":"The ground was white this morning. It ____ during the night.","expected":"had snowed","tense":"Past perfect","why":"The snow came first, during the night. In the morning, it was on the ground.","options":[{"text":"had snowed"},{"text":"snows","code":"E11"},{"text":"had snowing","code":"E2"}]},
+  {"id":"P4-10","type":"choose","q":"He ____ a camel before his trip to Egypt last year.","expected":"had never ridden","tense":"Past perfect","why":"We are looking back from a past trip, so use had, not has.","options":[{"text":"has never ridden","code":"E11"},{"text":"had never ridden"},{"text":"had never rode","code":"E5"}]},
+  {"id":"P4-11","type":"choose","q":"The children were wet because they ____ in the rain.","expected":"had been playing","tense":"Past perfect continuous","why":"The playing went on first. Then we saw that they were wet.","options":[{"text":"had been playing"},{"text":"have been playing","code":"E11"},{"text":"had been play","code":"E2"}]},
+  {"id":"P4-12","type":"choose","q":"First, Ana cooked dinner. Then we arrived. So when we arrived, Ana ____ dinner.","expected":"had cooked","tense":"Past perfect","why":"The cooking came first, so dinner was ready when we arrived.","options":[{"text":"cooked","code":"E7"},{"text":"was cooking","code":"E3"},{"text":"had cooked"}]},
+  {"id":"P4-13","type":"choose","q":"First, we arrived. Then Ana cooked dinner. So when we arrived, Ana ____ dinner for us.","expected":"cooked","tense":"Past simple","why":"We arrived first and the cooking came next, so do not use had.","options":[{"text":"cooked"},{"text":"had cooked","code":"E7"},{"text":"has cooked","code":"E4"}]},
+  {"id":"P4-14","type":"decide","q":"By the time the police came, the thief ____ (escape), and nobody could find him.","expected":"had escaped","tense":"Past perfect","why":"The escape came first. The police were too late."},
+  {"id":"P4-15","type":"decide","q":"By the time Grandpa was ten, he ____ (live) in four different countries.","expected":"had lived","tense":"Past perfect","why":"We are looking back from the time he was ten. The -ing form does not fit a count of finished things."},
+  {"id":"P4-16","type":"decide","q":"Sam ____ (never / fly) in a plane before last summer.","expected":"had never flown","tense":"Past perfect","why":"We are looking back from last summer to the time before it."},
+  {"id":"P4-17","type":"decide","q":"After dinner, we washed the dishes and ____ (watch) a film.","expected":"watched","tense":"Past simple","why":"These actions are told in order: we washed, then we watched."},
+  {"id":"P4-18","type":"decide","q":"The boys were tired because they ____ (play) football for three hours before lunch.","expected":"had been playing","tense":"Past perfect continuous","why":"The football came first and went on for three hours. Then they were tired.","alts":["had played"],"altTense":"Past perfect"},
+  {"id":"P4-19","type":"decide","q":"When the bell rang, we stood up and ____ (run) outside.","expected":"ran","tense":"Past simple","why":"These actions are told in order, one after another."},
+  {"id":"P4-20","type":"decide","q":"By the time Dad woke up, we ____ (already / eat) breakfast and washed the plates.","expected":"had already eaten","tense":"Past perfect","why":"Breakfast was finished first. Then Dad woke up.","alts":["already had eaten"]}
+];
+
+const LESSON_ID = 'ENG-TENSE-01';
+const LESSON_VERSION = 1;
+// Same Apps Script webhook as the other skill pages
+const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
+const STORAGE_KEY = 'lp:english-tenses:05';
+const OTHER_FORM_WHY = 'This is correct too. It tells us how long, up to that time. The -ing form is more common here.';
+const SHORT_FORMS = { am: "'m", is: "'s", has: "'s", are: "'re", have: "'ve", had: "'d", will: "'ll" };
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+/* ---------- answer checking (Lesson Spec 5.3) ---------- */
+function normalise(value) {
+  return value.replace(/’/g, "'").trim().replace(/\s+/g, ' ').replace(/\s*[.?]+$/, '').toLowerCase();
+}
+
+// A short form only makes sense when the verb follows the subject, so not when
+// the subject is one of the words in the brackets (question word order).
+function subjectComesBefore(item) {
+  const brackets = item.q.match(/____ \(([^)]*)\)/);
+  if (!brackets) return true;
+  const words = brackets[1].split(' / ');
+  return words.length === 1 || words.slice(0, -1).every((w) => ['not', 'never', 'already', 'still', 'ever'].includes(w));
+}
+
+// Returns { form, other } for an accepted typed answer, otherwise null
+function match(item, raw) {
+  const typed = normalise(raw);
+  const forms = [item.expected, ...(item.alts || [])];
+  for (let i = 0; i < forms.length; i++) {
+    const [first, ...rest] = forms[i].split(' ');
+    const short = SHORT_FORMS[first.toLowerCase()];
+    const candidates = [forms[i]];
+    if (short && subjectComesBefore(item)) candidates.push([short, ...rest].join(' '));
+    const form = candidates.find((c) => normalise(c) === typed);
+    // "other" means the accepted answer belongs to the second tense of this item
+    if (form) return { form, other: Boolean(item.altTense) && i > 0 };
+  }
+  return null;
+}
+
+/* ---------- storage ---------- */
+function loadData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (data && Array.isArray(data.rounds)) return data;
+  } catch (e) { console.warn('storage unavailable', e); }
+  return { topic: 'english-tenses', pageId: PAGE_ID, section: PAGE_ID, lessonId: LESSON_ID, lessonVersion: LESSON_VERSION, rounds: [] };
+}
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { console.warn('storage unavailable', e); }
+}
+function sendToGoogleSheet(payload) {
+  fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).catch((err) => console.warn('Failed to send data to Google Sheet:', err));
+}
+
+const data = loadData();
+let round = data.rounds[data.rounds.length - 1];
+if (round && round.lessonVersion !== LESSON_VERSION) round = null;
+let index = round ? round.items.length : 0;
+let answered = false;
+let answeredAt = 0;
+let chosen = null;
+
+/* ---------- rendering ---------- */
+// Full sentence with the verb part highlighted
+function fullSentence(item, filled) {
+  const p = el('p', 'full');
+  if (item.type === 'name') {
+    const sentence = item.q.replace(/ \(had packed\)$/, '');
+    let from = 0;
+    item.verbs.forEach((verb) => {
+      const at = sentence.indexOf(verb, from);
+      p.append(sentence.slice(from, at), el('b', '', verb));
+      from = at + verb.length;
+    });
+    p.append(sentence.slice(from));
+    return p;
+  }
+  const [before, after] = item.q.split('____');
+  p.append(filled.startsWith("'") ? before.trimEnd() : before, el('b', '', filled), after.replace(/^ \([^)]*\)/, ''));
+  return p;
+}
+
+function resultBlock(item, record) {
+  const box = el('div', 'result');
+  const typed = item.type === 'build' || item.type === 'decide';
+  const found = typed ? match(item, record.answer) : null;
+  const sentence = fullSentence(item, found ? found.form : item.expected);
+  if (record.isCorrect) {
+    box.append(el('p', 'verdict', '✓ Correct'), sentence);
+  } else {
+    sentence.prepend('Correct answer: ');
+    box.append(el('p', 'yours', `Your answer: ${record.answer}`), sentence);
+  }
+  const other = Boolean(found && found.other);
+  const tense = el('p');
+  tense.append(el('span', 'tense-name', other ? item.altTense : item.tense));
+  const why = el('p');
+  why.append(el('strong', '', 'Why: '), other ? OTHER_FORM_WHY : item.why);
+  box.append(tense, why);
+  return box;
+}
+
+function questionHead(card, item, number) {
+  card.append(el('div', 'position', `Question ${number} of ${ITEMS.length}`));
+  const instruction = {
+    build: `Write the verb in this tense: ${item.label}`,
+    choose: 'Choose the best answer.',
+    decide: 'Which tense fits? Write the verb in the correct form.',
+    name: 'Which tense is this?',
+  }[item.type];
+  card.append(el('p', 'instruction', instruction));
+  if (item.useWill) card.append(el('p', 'hint', 'Use will.'));
+}
+
+function renderCurrent() {
+  const card = $('current');
+  card.textContent = '';
+  const item = ITEMS[index];
+  const record = answered ? round.items[index] : null;
+  const typed = item.type === 'build' || item.type === 'decide';
+  questionHead(card, item, index + 1);
+
+  const check = el('button', 'primary action', 'Check');
+  check.type = 'button';
+  check.disabled = true;
+
+  const sentence = el('div', 'sentence');
+  let input = null;
+  if (typed) {
+    const [before, after] = item.q.split('____');
+    input = el('input');
+    input.type = 'text';
+    input.id = 'answer';
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', 'off');
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('spellcheck', 'false');
+    input.setAttribute('aria-label', 'Your answer');
+    input.enterKeyHint = 'done';
+    input.addEventListener('input', () => { check.disabled = normalise(input.value) === ''; });
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.repeat) return;
+      e.preventDefault();
+      if (!check.disabled) submit(input.value);
+    });
+    if (record) { input.value = record.answer; input.disabled = true; }
+    sentence.append(before, input, after);
+  } else if (item.type === 'choose') {
+    const [before, after] = item.q.split('____');
+    sentence.append(before, el('span', 'gap'), after);
+  } else {
+    sentence.textContent = item.q;
+  }
+  card.append(sentence);
+  if (typed && /\([^)]*\/[^)]*\)/.test(item.q)) card.append(el('p', 'hint', 'Use all the words in the brackets.'));
+
+  if (item.options) {
+    const options = el('div', 'options');
+    item.options.forEach((option) => {
+      const button = el('button', '', option.text);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(record ? record.answer === option.text : false));
+      button.disabled = Boolean(record);
+      button.addEventListener('click', () => {
+        chosen = option.text;
+        options.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        check.disabled = false;
+      });
+      options.append(button);
+    });
+    card.append(options);
+  }
+
+  if (!record) {
+    check.addEventListener('click', () => submit(typed ? input.value : chosen));
+    card.append(check);
+  } else {
+    card.append(resultBlock(item, record));
+    const nextButton = el('button', 'primary action', 'Next');
+    nextButton.type = 'button';
+    nextButton.id = 'next';
+    nextButton.addEventListener('click', next);
+    card.append(nextButton);
+  }
+}
+
+// Answered questions stay below, newest first, so they can be scrolled back to
+function renderHistory() {
+  const box = $('history');
+  box.textContent = '';
+  if (!round) return;
+  for (let i = round.items.length - 1; i >= 0; i--) {
+    if (answered && i === index) continue;
+    const item = ITEMS[i];
+    const card = el('article', 'card');
+    questionHead(card, item, i + 1);
+    card.append(el('p', 'sentence', item.q), resultBlock(item, round.items[i]));
+    box.append(card);
+  }
+}
+
+function show() {
+  const finished = index >= ITEMS.length;
+  $('current').hidden = finished;
+  $('done').hidden = !finished;
+  answered = false;
+  chosen = null;
+  if (!finished) renderCurrent();
+  renderHistory();
+}
+
+/* ---------- actions ---------- */
+function submit(raw) {
+  if (answered) return;
+  const item = ITEMS[index];
+  const now = new Date().toISOString();
+  if (!round) {
+    round = { round: data.rounds.length + 1, lessonVersion: LESSON_VERSION, startedAt: now, finishedAt: null, items: [] };
+    data.rounds.push(round);
+  }
+  const option = item.options && item.options.find((o) => o.text === raw);
+  const record = {
+    timestamp: now,
+    itemId: item.id,
+    question: item.q,
+    expected: item.expected,
+    answer: raw,
+    isCorrect: item.options ? raw === item.expected : match(item, raw) !== null,
+    attempts: 1,
+    itemType: item.type,
+    tense: item.tense,
+    misconception: (option && option.code) || '',
+    openedMap: data.openedMapFor === item.id,
+  };
+  delete data.openedMapFor;
+  round.items.push(record);
+  if (round.items.length === ITEMS.length) round.finishedAt = now;
+  saveData();
+  sendToGoogleSheet({
+    lessonId: LESSON_ID,
+    lessonVersion: LESSON_VERSION,
+    section: PAGE_ID,
+    ...record,
+    pageId: PAGE_ID,
+    round: round.round,
+    roundStartedAt: round.startedAt,
+    roundFinishedAt: round.finishedAt,
+  });
+  answered = true;
+  answeredAt = Date.now();
+  renderCurrent();
+  renderHistory();
+}
+
+function next() {
+  // ignore the second tap of a double tap on the Check button
+  if (!answered || Date.now() - answeredAt < 500) return;
+  index += 1;
+  show();
+  window.scrollTo(0, 0);
+}
+
+function openMap() {
+  if (!answered && index < ITEMS.length) {
+    data.openedMapFor = ITEMS[index].id;
+    saveData();
+  }
+  // loaded once, so the map keeps its scroll position
+  if (!$('mapFrame').getAttribute('src')) $('mapFrame').src = '01-tense-map.html#embed';
+  $('overlay').hidden = false;
+  document.body.classList.add('map-open');
+  $('closeMap').focus();
+}
+function closeMap() {
+  $('overlay').hidden = true;
+  document.body.classList.remove('map-open');
+  $('openMap').focus();
+}
+
+$('openMap').addEventListener('click', openMap);
+$('closeMap').addEventListener('click', closeMap);
+$('again').addEventListener('click', () => { round = null; index = 0; show(); window.scrollTo(0, 0); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('overlay').hidden) closeMap(); });
+
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tense map</title>
+<link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme:light dark; --bg:#F2F7F3; --panel:#fff; --text:#24302b; --muted:#5d6b64; --line:#d5ded8; --accent:#FF7A45; --ok:#1f6f62; --note:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --muted:#a3b0aa; --line:#414a46; --ok:#5fc9b8; --note:#e8bc6a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Noto Sans',system-ui,sans-serif; line-height:1.55; overflow-wrap:break-word; }
+  h1, h2, h3 { font-family:'Kodchasan','Noto Sans',system-ui,sans-serif; margin:0; line-height:1.35; }
+  [hidden] { display:none !important; }
+  button, .button { font:inherit; color:var(--text); background:var(--panel); border:2px solid var(--line); border-radius:12px; min-height:48px; min-width:48px; padding:8px 16px; cursor:pointer; touch-action:manipulation; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+  .primary { background:var(--accent); border-color:var(--accent); color:#24160f; font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .wrap { max-width:1200px; margin:0 auto; padding:12px; }
+  .top { display:flex; justify-content:flex-end; }
+  .centre { display:block; width:fit-content; margin:8px auto 0; padding:12px 28px; border-radius:999px; background:var(--accent); color:#24160f; font-size:1.5rem; text-align:center; }
+  .box { background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:12px 16px; max-width:760px; margin:14px auto 0; }
+  .box h2 { font-size:1.15rem; }
+  .box p { margin:8px 0; } .box ul { margin:8px 0 0; padding-left:20px; }
+  .branch.past { --hue:#7b55c7; } .branch.present { --hue:#0f8a78; } .branch.future { --hue:#2f6fd0; }
+  @media (prefers-color-scheme: dark) { .branch.past { --hue:#b79bf0; } .branch.present { --hue:#52cdb8; } .branch.future { --hue:#83b4ff; } }
+  /* phone: one spine from the centre, branches stacked */
+  .map { position:relative; margin-top:14px; padding-left:14px; }
+  .trunk { position:absolute; left:2px; top:-14px; bottom:0; border-left:3px solid var(--muted); }
+  .branch { position:relative; padding-top:16px; }
+  .time { position:relative; width:fit-content; padding:6px 22px; border-radius:999px; background:var(--hue); color:var(--bg); font-size:1.2rem; }
+  .time::before { content:''; position:absolute; right:100%; top:50%; width:12px; border-top:3px solid var(--muted); }
+  .tense { position:relative; margin:12px 0 0 14px; background:var(--panel); border:2px solid var(--hue); border-radius:16px; padding:10px 12px; min-width:0; }
+  /* lines from each branch name down to its four tenses */
+  .tense::before { content:''; position:absolute; left:-12px; top:28px; width:10px; border-top:3px solid var(--hue); }
+  .tense::after { content:''; position:absolute; left:-12px; top:-14px; bottom:-2px; border-left:3px solid var(--hue); }
+  .tense:last-child::after { bottom:auto; height:45px; }
+  .tense h3 { color:var(--hue); font-size:1.1rem; }
+  h4 { margin:10px 0 2px; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  p { margin:0; }
+  .line { display:grid; grid-template-columns:1.2em minmax(0,1fr); gap:4px; }
+  .sign { font-weight:700; color:var(--muted); }
+  .v { color:var(--hue); }
+  .timeline { display:block; width:100%; max-width:300px; margin:6px auto 0; }
+  .timeline text { fill:var(--muted); font-size:11px; text-anchor:middle; font-weight:700; }
+  .axis, .nowtick { stroke:var(--muted); stroke-width:2; fill:none; }
+  .act { fill:var(--hue); }
+  .wave, .arrow { stroke:var(--hue); stroke-width:3.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .ref { stroke:var(--text); stroke-width:3.5; }
+  .actions { text-align:center; margin:16px 0 8px; }
+  @media (min-width:900px) {
+    /* wide: three branches side by side, the same kind of tense on the same row */
+    .map { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(5,auto); column-gap:12px; padding-left:0; margin-top:0; padding-top:14px; }
+    .trunk { left:calc((100% - 24px) / 6); right:calc((100% - 24px) / 6); top:14px; bottom:auto; border-left:0; border-top:3px solid var(--muted); }
+    .box.names { margin-bottom:14px; position:relative; }
+    .stem { height:14px; width:0; margin:-14px auto -14px; border-left:3px solid var(--muted); }
+    .branch { display:grid; grid-row:span 5; grid-template-rows:subgrid; row-gap:0; }
+    .time { justify-self:center; }
+    .time::before { left:50%; right:auto; top:auto; bottom:100%; width:0; height:16px; border-top:0; border-left:3px solid var(--muted); }
+  }
+  html.embed .only-page { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top only-page"><a class="button" href="index.html">All pages</a></nav>
+  <h1 class="centre">THE 12 TENSES</h1>
+  <section class="box names"><h2>How the names work</h2><p>The first word of the name tells you the time: <strong>past</strong>, <strong>present</strong> or <strong>future</strong>.</p><p>The rest tells you how to look at the action:</p><ul><li><strong>Simple</strong> – the whole action, a habit or a fact.</li><li><strong>Continuous</strong> (be + -ing) – the action is in progress.</li><li><strong>Perfect</strong> (have + past participle) – the action happened before a point in time, or links to it.</li><li><strong>Perfect continuous</strong> (have been + -ing) – the action goes on up to a point in time. We often say how long.</li></ul></section>
+  <div class="map">
+    <div class="trunk"></div>
+    <section class="branch past">
+      <h2 class="time">PAST</h2>
+      <article class="tense">
+        <h3>Past simple</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><circle class="act" cx="50" cy="24" r="6"/></svg>
+        <h4>Use</h4>
+        <p>A finished action at a finished time.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + past verb</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + did not + base verb</span></div>
+        <div class="line"><span class="sign">?</span><span>Did + subject + base verb?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">wrote</b> a story yesterday.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">did not write</b> a story yesterday.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Did</b> Mia <b class="v">write</b> a story yesterday?</span></div>
+        <h4>Clue words</h4>
+        <p>yesterday, last week, two days ago, in 2020</p>
+      </article>
+      <article class="tense">
+        <h3>Past continuous</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><path class="wave" d="M28 24 q3.6666666666666665 -9 7.333333333333333 0 q3.6666666666666665 9 7.333333333333333 0 q3.6666666666666665 -9 7.333333333333333 0 q3.6666666666666665 9 7.333333333333333 0 q3.6666666666666665 -9 7.333333333333333 0 q3.6666666666666665 9 7.333333333333333 0"/><path class="ref" d="M50 9V39"/></svg>
+        <h4>Use</h4>
+        <p>An action in progress at a moment in the past.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + was / were + verb-ing</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + was / were not + verb-ing</span></div>
+        <div class="line"><span class="sign">?</span><span>Was / Were + subject + verb-ing?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">was writing</b> a story at eight o'clock last night.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">was not writing</b> a story at eight o'clock last night.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Was</b> Mia <b class="v">writing</b> a story at eight o'clock last night?</span></div>
+        <h4>Clue words</h4>
+        <p>at eight o'clock last night, while, when</p>
+      </article>
+      <article class="tense">
+        <h3>Past perfect</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><circle class="act" cx="32" cy="24" r="6"/><path class="ref" d="M68 9V39"/></svg>
+        <h4>Use</h4>
+        <p>The earlier of two past actions.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + had + past participle</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + had not + past participle</span></div>
+        <div class="line"><span class="sign">?</span><span>Had + subject + past participle?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">had written</b> the story before Dad came home.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">had not written</b> the story before Dad came home.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Had</b> Mia <b class="v">written</b> the story before Dad came home?</span></div>
+        <h4>Clue words</h4>
+        <p>before, already, by the time</p>
+      </article>
+      <article class="tense">
+        <h3>Past perfect continuous</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><path class="wave" d="M16 24 q3.4285714285714284 -9 6.857142857142857 0 q3.4285714285714284 9 6.857142857142857 0 q3.4285714285714284 -9 6.857142857142857 0 q3.4285714285714284 9 6.857142857142857 0 q3.4285714285714284 -9 6.857142857142857 0 q3.4285714285714284 9 6.857142857142857 0 q3.4285714285714284 -9 6.857142857142857 0"/><path class="ref" d="M64 9V39"/></svg>
+        <h4>Use</h4>
+        <p>An action that went on up to a moment in the past. It often says how long.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + had been + verb-ing</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + had not been + verb-ing</span></div>
+        <div class="line"><span class="sign">?</span><span>Had + subject + been + verb-ing?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">had been writing</b> for an hour when Dad came home.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">had not been writing</b> for long when Dad came home.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Had</b> Mia <b class="v">been writing</b> for long when Dad came home?</span></div>
+        <h4>Clue words</h4>
+        <p>for an hour, since, how long … when</p>
+      </article>
+    </section>
+    <section class="branch present">
+      <h2 class="time">PRESENT</h2>
+      <article class="tense">
+        <h3>Present simple</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><circle class="act" cx="18" cy="24" r="6"/><circle class="act" cx="45" cy="24" r="6"/><circle class="act" cx="72" cy="24" r="6"/><circle class="act" cx="128" cy="24" r="6"/><circle class="act" cx="155" cy="24" r="6"/><circle class="act" cx="182" cy="24" r="6"/><circle class="act" cx="100" cy="24" r="6"/></svg>
+        <h4>Use</h4>
+        <p>A habit or a fact.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + base verb (he / she / it: add -s or -es)</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + do / does not + base verb</span></div>
+        <div class="line"><span class="sign">?</span><span>Do / Does + subject + base verb?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">writes</b> a story every week.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">does not write</b> a story every week.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Does</b> Mia <b class="v">write</b> a story every week?</span></div>
+        <h4>Clue words</h4>
+        <p>every day, always, usually, often, never</p>
+      </article>
+      <article class="tense">
+        <h3>Present continuous</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><path class="wave" d="M76 24 q3.4285714285714284 -9 6.857142857142857 0 q3.4285714285714284 9 6.857142857142857 0 q3.4285714285714284 -9 6.857142857142857 0 q3.4285714285714284 9 6.857142857142857 0 q3.4285714285714284 -9 6.857142857142857 0 q3.4285714285714284 9 6.857142857142857 0 q3.4285714285714284 -9 6.857142857142857 0"/></svg>
+        <h4>Use</h4>
+        <p>An action in progress now or around now.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + am / is / are + verb-ing</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + am / is / are not + verb-ing</span></div>
+        <div class="line"><span class="sign">?</span><span>Am / Is / Are + subject + verb-ing?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">is writing</b> a story now.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">is not writing</b> a story now.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Is</b> Mia <b class="v">writing</b> a story now?</span></div>
+        <h4>Clue words</h4>
+        <p>now, right now, at the moment, Look!</p>
+      </article>
+      <article class="tense">
+        <h3>Present perfect</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><circle class="act" cx="40" cy="24" r="6"/><path class="arrow" d="M48 24H93m-8-6 8 6-8 6"/></svg>
+        <h4>Use</h4>
+        <p>A past action or state that links to now: an experience, a result, or something that is still true. We do not say a finished time.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + have / has + past participle</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + have / has not + past participle</span></div>
+        <div class="line"><span class="sign">?</span><span>Have / Has + subject + past participle?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">has written</b> three stories so far.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">has not written</b> a story yet.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Has</b> Mia <b class="v">written</b> a story yet?</span></div>
+        <h4>Clue words</h4>
+        <p>just, already, yet, ever, never, so far, for, since</p>
+      </article>
+      <article class="tense">
+        <h3>Present perfect continuous</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><path class="wave" d="M40 24 q3.3333333333333335 -9 6.666666666666667 0 q3.3333333333333335 9 6.666666666666667 0 q3.3333333333333335 -9 6.666666666666667 0 q3.3333333333333335 9 6.666666666666667 0 q3.3333333333333335 -9 6.666666666666667 0 q3.3333333333333335 9 6.666666666666667 0 q3.3333333333333335 -9 6.666666666666667 0 q3.3333333333333335 9 6.666666666666667 0 q3.3333333333333335 -9 6.666666666666667 0"/></svg>
+        <h4>Use</h4>
+        <p>An action that started in the past and is still going, or has just stopped. It often says how long.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + have / has been + verb-ing</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + have / has not been + verb-ing</span></div>
+        <div class="line"><span class="sign">?</span><span>Have / Has + subject + been + verb-ing?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">has been writing</b> since two o'clock.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">has not been writing</b> for long.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Has</b> Mia <b class="v">been writing</b> for long?</span></div>
+        <h4>Clue words</h4>
+        <p>for, since, all morning, how long</p>
+      </article>
+    </section>
+    <section class="branch future">
+      <h2 class="time">FUTURE</h2>
+      <article class="tense">
+        <h3>Future simple</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><circle class="act" cx="150" cy="24" r="6"/></svg>
+        <h4>Use</h4>
+        <p>A prediction, a promise, or a decision you make now.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + will + base verb</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + will not + base verb</span></div>
+        <div class="line"><span class="sign">?</span><span>Will + subject + base verb?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">will write</b> a story tomorrow.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">will not write</b> a story tomorrow.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Will</b> Mia <b class="v">write</b> a story tomorrow?</span></div>
+        <h4>Clue words</h4>
+        <p>tomorrow, next week, soon, I think, I promise</p>
+      </article>
+      <article class="tense">
+        <h3>Future continuous</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><path class="wave" d="M128 24 q3.6666666666666665 -9 7.333333333333333 0 q3.6666666666666665 9 7.333333333333333 0 q3.6666666666666665 -9 7.333333333333333 0 q3.6666666666666665 9 7.333333333333333 0 q3.6666666666666665 -9 7.333333333333333 0 q3.6666666666666665 9 7.333333333333333 0"/><path class="ref" d="M150 9V39"/></svg>
+        <h4>Use</h4>
+        <p>An action in progress at a moment in the future.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + will be + verb-ing</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + will not be + verb-ing</span></div>
+        <div class="line"><span class="sign">?</span><span>Will + subject + be + verb-ing?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">will be writing</b> a story at eight o'clock tomorrow.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">will not be writing</b> a story at eight o'clock tomorrow.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Will</b> Mia <b class="v">be writing</b> a story at eight o'clock tomorrow?</span></div>
+        <h4>Clue words</h4>
+        <p>at this time tomorrow, at eight o'clock tomorrow</p>
+      </article>
+      <article class="tense">
+        <h3>Future perfect</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><circle class="act" cx="130" cy="24" r="6"/><path class="ref" d="M166 9V39"/></svg>
+        <h4>Use</h4>
+        <p>An action that will be finished before a time in the future.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + will have + past participle</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + will not have + past participle</span></div>
+        <div class="line"><span class="sign">?</span><span>Will + subject + have + past participle?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>Mia <b class="v">will have written</b> the story by Friday.</span></div>
+        <div class="line"><span class="sign">−</span><span>Mia <b class="v">will not have written</b> the story by Friday.</span></div>
+        <div class="line"><span class="sign">?</span><span><b class="v">Will</b> Mia <b class="v">have written</b> the story by Friday?</span></div>
+        <h4>Clue words</h4>
+        <p>by Friday, by then, by the time</p>
+      </article>
+      <article class="tense">
+        <h3>Future perfect continuous</h3>
+        <svg class="timeline" viewBox="0 0 200 60" aria-hidden="true"><path class="axis" d="M4 24H196"/><path class="nowtick" d="M100 17V31"/><text x="100" y="55">NOW</text><path class="wave" d="M108 24 q3.5 -9 7 0 q3.5 9 7 0 q3.5 -9 7 0 q3.5 9 7 0 q3.5 -9 7 0 q3.5 9 7 0 q3.5 -9 7 0 q3.5 9 7 0"/><path class="ref" d="M164 9V39"/></svg>
+        <h4>Use</h4>
+        <p>An action that will go on up to a time in the future. It says how long.</p>
+        <h4>Form</h4>
+        <div class="line"><span class="sign">+</span><span>subject + will have been + verb-ing</span></div>
+        <div class="line"><span class="sign">−</span><span>subject + will not have been + verb-ing</span></div>
+        <div class="line"><span class="sign">?</span><span>Will + subject + have been + verb-ing?</span></div>
+        <h4>Examples</h4>
+        <div class="line"><span class="sign">+</span><span>By five o'clock, Mia <b class="v">will have been writing</b> for three hours.</span></div>
+        <div class="line"><span class="sign">−</span><span>By five o'clock, Mia <b class="v">will not have been writing</b> for long.</span></div>
+        <div class="line"><span class="sign">?</span><span>By five o'clock, <b class="v">will</b> Mia <b class="v">have been writing</b> for long?</span></div>
+        <h4>Clue words</h4>
+        <p>by five o'clock … for three hours</p>
+      </article>
+    </section>
+  </div>
+  <section class="box"><h2>Good to know</h2><ul><li><strong>Clue words help, but the meaning decides.</strong> Ask: When? Is it finished, or still in progress?</li><li><strong>Be is special:</strong> am / is / are, was / were. We say "She <strong>is not</strong> ill" and "<strong>Was</strong> she ill?", with no do or did.</li><li><strong>Some verbs do not usually take -ing:</strong> know, like, want, need, understand, believe.</li><li><strong>After when, before and by the time</strong>, use the present simple for the future: "I will tell you when the bus <strong>comes</strong>."</li><li><strong>There are other ways to talk about the future</strong>, like "be going to". In these pages, we use <strong>will</strong>.</li><li><strong>Short forms are fine:</strong> don't, isn't, haven't, won't.</li></ul></section>
+  <p class="actions only-page"><a class="button primary" href="02-tenses.html">Start the exercises</a></p>
+</div>
+<script>
+'use strict';
+if (location.hash === '#embed') document.documentElement.classList.add('embed');
+</script>
+</body>
+</html>
