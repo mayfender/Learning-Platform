@@ -36,7 +36,7 @@ test('2. สร้างผู้เรียนแล้วเห็นคำ�
   assertNoErrors(tracked);
 });
 
-test('3. ขนาด 360px ไม่มี scroll แนวนอน ที่ Home และ Parent', async ({ page }) => {
+test('3. ขนาด 360px ไม่มี scroll แนวนอน ที่ Home', async ({ page }) => {
   const tracked = trackErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
@@ -48,88 +48,54 @@ test('3. ขนาด 360px ไม่มี scroll แนวนอน ที่ 
     () => document.documentElement.scrollWidth <= window.innerWidth,
   );
   expect(homeOverflow).toBe(true);
-
-  await page.goto('/#/parent');
-  await expect(page.getByText('หน้าสำหรับพ่อ')).toBeVisible();
-  const parentOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth,
-  );
-  expect(parentOverflow).toBe(true);
   assertNoErrors(tracked);
 });
 
-test('4. dark mode และเปลี่ยนธีมที่หน้าพ่อ ยังอยู่หลัง reload', async ({ page }) => {
+test('4. dark mode ตามการตั้งค่าเครื่อง', async ({ page }) => {
   const tracked = trackErrors(page);
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await page.getByLabel('ชื่อเล่นของลูก').fill('ทดสอบ');
-  await page.getByRole('button', { name: 'เริ่มใช้งาน' }).click();
-  await expect(page.getByText('สวัสดี ทดสอบ')).toBeVisible();
-
+  await expect(page.getByLabel('ชื่อเล่นของลูก')).toBeVisible();
   const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(darkBg).toBe('rgb(18, 26, 22)');
-
-  await page.goto('/#/parent');
-  await page.getByRole('radio', { name: 'สว่าง' }).check();
-  const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(lightBg).toBe('rgb(242, 247, 243)');
-
-  await page.reload();
-  const lightBgAfterReload = await page.evaluate(
-    () => getComputedStyle(document.body).backgroundColor,
-  );
-  expect(lightBgAfterReload).toBe('rgb(242, 247, 243)');
   assertNoErrors(tracked);
 });
 
-test('5. แตะโลโก้สั้นๆ ไม่มีผล, กดค้าง 2.1 วินาที ไปหน้าพ่อ', async ({ page }) => {
-  const tracked = trackErrors(page);
+test('5. หน้าแรกมีลิงก์บทเรียนครบ และทุกลิงก์เปิดหน้าได้', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('ชื่อเล่นของลูก').fill('ทดสอบ');
   await page.getByRole('button', { name: 'เริ่มใช้งาน' }).click();
+  await expect(page.getByRole('heading', { name: 'เรียนตามห้อง' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'เสริมทักษะ' })).toBeVisible();
 
-  const logo = page.getByRole('button', { name: 'โลโก้' });
-  const box = await logo.boundingBox();
-  if (!box) throw new Error('ไม่พบตำแหน่งโลโก้');
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.up();
-  await expect(page.getByText('สวัสดี ทดสอบ')).toBeVisible();
-  expect(page.url()).not.toContain('#/parent');
-
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.waitForTimeout(2100);
-  await page.mouse.up();
-  await expect(page).toHaveURL(/#\/parent$/);
-  assertNoErrors(tracked);
+  const links = [
+    { name: 'บวก', folder: 'addition', title: /หัวข้อบวก/ },
+    { name: 'ร้อยละ', folder: 'percent', title: 'ร้อยละ' },
+    { name: 'ชุดเลขบวกลบ', folder: 'skill-add-subtract', title: 'ชุดเลขบวกลบ' },
+    { name: 'ท่องจำสูตรคูณ', folder: 'skill-multiplication', title: 'ท่องจำสูตรคูณ' },
+    { name: 'The 12 Tenses', folder: 'english-tenses', title: 'The 12 Tenses' },
+  ];
+  await expect(page.getByRole('main').getByRole('link')).toHaveCount(links.length);
+  for (const link of links) {
+    await page.getByRole('link', { name: link.name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/topics/${link.folder}/index\\.html$`));
+    await expect(page).toHaveTitle(link.title);
+    await page.goBack();
+  }
 });
 
-test('6. export ได้ไฟล์ .export.json ที่ถูกต้อง', async ({ page }) => {
+test('6. route ที่ลบแล้วพากลับหน้าแรก', async ({ page }) => {
   const tracked = trackErrors(page);
   await page.goto('/');
   await page.getByLabel('ชื่อเล่นของลูก').fill('ทดสอบ');
   await page.getByRole('button', { name: 'เริ่มใช้งาน' }).click();
   await expect(page.getByText('สวัสดี ทดสอบ')).toBeVisible();
-  await page.goto('/#/parent');
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'ดาวน์โหลดไฟล์สำรอง (export)' }).click(),
-  ]);
-  expect(download.suggestedFilename()).toMatch(/\.export\.json$/);
-  const stream = await download.createReadStream();
-  const chunks: Buffer[] = [];
-  for await (const chunk of stream) chunks.push(chunk as Buffer);
-  const content = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
-    app: string;
-    learners: { nickname: string }[];
-  };
-  expect(content.app).toBe('math-learning');
-  expect(content.learners.some((l) => l.nickname === 'ทดสอบ')).toBe(true);
+  for (const path of ['parent', 'parent/results/x', 'play/DX-ADD', 'dev/manipulatives']) {
+    await page.goto(`./#/${path}`);
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.getByText('สวัสดี ทดสอบ')).toBeVisible();
+  }
   assertNoErrors(tracked);
 });
 
@@ -160,7 +126,6 @@ test('8. ทุก request มี host เป็น localhost:4173 เท่า�
   await page.goto('/');
   await page.getByLabel('ชื่อเล่นของลูก').fill('ทดสอบ');
   await page.getByRole('button', { name: 'เริ่มใช้งาน' }).click();
-  await page.goto('/#/parent');
 
   for (const host of hosts) {
     expect(host).toBe('localhost:4173');
