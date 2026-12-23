@@ -1,6 +1,6 @@
 # Project Status
 
-- อัปเดตล่าสุด: 2026-10-05
+- อัปเดตล่าสุด: 2026-12-23
 - เว็บ: https://mayfender.github.io/Learning-Platform/
 - Repo: https://github.com/mayfender/Learning-Platform
 
@@ -14,6 +14,10 @@
 - ✅ Data storage: Google Sheet ผ่าน Apps Script webhook (ข้อมูลบันทึกจริงแล้ว)
 - ✅ Deploy: https://mayfender.github.io/Learning-Platform/topics/addition/05-split-tens-ones.html
 - 🔄 ถัดไป: ลูกเรียน → ข้อมูลไปยัง Google Sheet → Designer วิเคราะห์
+
+**กำลังทำ:** เรื่อง "ร้อยละหรือเปอร์เซ็นต์" (ตามหน่วยการเรียนรู้ที่ 7 หนังสือ ป.5 เล่ม 2) — Learning Designer เขียน Lesson Spec PCT-00 ถึง PCT-07 ใน `docs/lessons/` สถานะ "รออนุมัติ" ยังไม่ commit รอพ่อตอบคำถาม 3 ข้อและส่งรูปหน้า 1–38 เพื่อยืนยันโจทย์กับหนังสือ
+
+**รอพ่อทดสอบ:** กลุ่มเสริมทักษะ "ฝึกบวกลบเป็นชุดเลข" สัปดาห์ที่ 1 ([SKL-AS-01](lessons/SKL-AS-01-add-subtract-week1.md), 7 หน้า หน้าละ 30 ข้อ) — พ่อสั่งให้สร้างแล้ว Builder ทำหน้า HTML ที่ `public/topics/skill-add-subtract/` แก้ตามสเปคฉบับแก้ครั้งที่ 2 ที่พ่ออนุมัติแล้ว (ลำดับแถว แยก→สิบ→หน่วย→รวม, แบบจำลองเฉพาะ 15 ข้อ, ข้อไม่ข้ามสิบ 10 ข้อ, lessonVersion 2) commit บน main ยังไม่ push ส่งผลเข้า webhook Google Sheet ตัวเดียวกับ ADD-05 (ยังไม่ได้ยืนยันว่าคอลัมน์ในตารางรับได้) กลุ่มนี้แยกจาก "เรียนตามห้อง" และไม่เชื่อมกัน
 
 ## Milestones
 
@@ -107,5 +111,7 @@
 | 2026-10-02 | พ่อวางระบบ role ใหม่: ปิดทุก role ยกเว้น Learning Designer และเพิ่ม Builder (UX/UI + Developer) รับงานต่อจาก Learning Designer, ล้างงานค้างทั้งหมด (ลบ branch ADD-05 และรายการค้างใน STATUS) เริ่มใหม่ |
 | 2026-10-02 | พ่อกำหนดวิธีทำงานของ Builder: งานเป็น "เรื่อง" (เช่น ฝึกการบวก) Builder รับ requirement จาก Learning Designer แล้วออกแบบและสร้าง HTML single page เลย (ไม่มี mockup) ชื่อไฟล์ขึ้นต้นด้วยเลขลำดับ ที่ `public/topics/<เรื่อง>/` import JS library จาก CDN ได้ ไม่เขียนเทสต์ พ่อทดสอบเอง ทำบน `main` ตรงๆ ไม่แยก branch/PR |
 | 2026-10-05 | พ่อสั่งให้เปลี่ยนเก็บข้อมูลจาก localStorage เป็น Google Sheet Builder integrate Google Apps Script webhook (3068420) ข้อมูลเข้า Sheet เรียบร้อย ✅ |
+| 2026-11-04 | พ่อเริ่มเรื่องร้อยละตามหนังสือเรียน (ป.5 เล่ม 2 หน่วยที่ 7) Learning Designer ร่าง Lesson Spec PCT-00 ถึง PCT-07 สถานะรออนุมัติ |
 | 2026-10-02 | Builder ทำหน้า HTML ADD-05 เสร็จ (`public/topics/addition/01-split-tens-ones.html`): เช็คก่อน, ตอน 1 (A1–A3), ตอน 2 (B1, เติมให้เต็มกล่อง, B2), Number Talks, ชุดฝึก, ปริศนา C1/C2, บันทึกผลใน localStorage (`lp:addition:01`) และปุ่มส่งออก JSON ในส่วน "สำหรับพ่อ" ตรวจเองในเบราว์เซอร์แล้ว รอพ่อทดสอบ |
 | 2026-10-02 | พ่อสรุป workflow: พ่อแจ้งหัวข้อให้ Learning Designer → Designer ออกแบบบทเรียนและสไตล์ แล้วส่ง requirement ให้ Builder → Builder สร้าง SPA (HTML single page) → พ่อทดสอบ → ลูกเรียนและทำแบบฝึกหัด → เก็บผลไว้ในเครื่องแล้วส่งออกเป็น JSON ให้ Designer วิเคราะห์ (Builder ทำปุ่มส่งออกผลต่อเรื่อง) |
+| 2026-12-23 | พ่อแบ่งการเรียนเป็น 2 กลุ่มที่ไม่เชื่อมกัน (เรียนตามห้อง / เสริมทักษะ) และเริ่มกลุ่มเสริมทักษะที่บวกลบ Learning Designer เขียน Lesson Spec SKL-AS-01 (7 หน้า 210 ข้อ ไม่มีหน้าเลขหลักเดียวล้วนตามที่พ่อสั่ง) สถานะรออนุมัติ เอาภาพจางและแฟลชออกจาก math-learning-plan §4.1, §4.3 และเพิ่มบันไดการลบ §5.1 |

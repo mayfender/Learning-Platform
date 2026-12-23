@@ -23,14 +23,16 @@
   .layout { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
   @media (min-width:700px) { .layout { grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:start; } }
   .layout .panel { margin:0; }
+  .layout.single { grid-template-columns:minmax(0,1fr); width:100%; max-width:520px; margin:0 auto; }
   .problem { font-size:1.35rem; padding:4px 10px; border-radius:10px; border:2px solid transparent; font-variant-numeric:tabular-nums; }
   .problem.current { border-color:var(--accent); font-weight:600; }
   .problem .said { font-size:.95rem; color:var(--muted); display:block; }
   .problem .tick { color:var(--ok); font-weight:600; }
-  .row { font-size:1.25rem; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; font-variant-numeric:tabular-nums; }
+  .problem.current:has(.blank) { display:flex; align-items:center; gap:8px; }
+  .row { font-size:1.25rem; display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:6px 0; font-variant-numeric:tabular-nums; }
   .row .label { font-size:.95rem; color:var(--muted); min-width:3.2em; }
-  .blank { width:60px; font-size:1.25rem; padding:0; border-style:dashed; }
-  .blank.answer { width:76px; border-style:solid; }
+  .blank { width:50px; font-size:1.25rem; padding:0; border-style:dashed; }
+  .blank.answer { width:64px; border-style:solid; }
   .blank.active { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
   .frames { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px; }
   .frame { display:grid; grid-template-columns:repeat(5,48px); border:2px solid var(--muted); border-radius:8px; overflow:hidden; }
@@ -67,9 +69,9 @@
   </header>
 
   <main id="work">
-    <div class="layout">
+    <div class="layout" id="layout">
       <section class="panel" id="list" aria-label="โจทย์"></section>
-      <section class="panel">
+      <section class="panel" id="model">
         <h2>แผนผังแยกเลข</h2>
         <div id="diagram"></div>
         <div class="frames-title">กล่อง 10 ช่อง</div>
@@ -100,7 +102,9 @@
 <script>
 'use strict';
 const PAGE_ID = 'P4';
-const EXAMPLE_KEYS = ["38+5","38+25","13-8","43-8","63-25"];
+const EXAMPLE_KEYS = ["38+5","38+25","13-8","43-8","63-25","68-25"];
+// Item numbers that show the split diagram and ten frames (Lesson Spec 3.3)
+const MODEL_ITEMS = [3,4,26];
 // Items from Lesson Spec SKL-AS-01 table 5: [a, operator, b, answer], one array per displayed group.
 const GROUPS = [
   [[14,"-",9,5],[44,"-",9,35],[44,"-",19,25],[35,"+",29,64]],
@@ -109,26 +113,27 @@ const GROUPS = [
   [[13,"-",6,7],[53,"-",6,47],[53,"-",26,27],[47,"+",36,83]],
   [[8,"+",9,17],[48,"+",9,57],[48,"+",29,77],[87,"-",39,48]],
   [[27,"+",8,35],[41,"-",15,26],[19,"+",46,65],[83,"-",5,78],[57,"+",17,74]],
-  [[96,"-",8,88],[34,"+",27,61],[62,"-",7,55],[79,"+",4,83],[51,"-",13,38]],
+  [[57,"-",13,44],[34,"+",25,59],[62,"-",7,55],[79,"+",4,83],[96,"-",8,88]],
 ];
 
 const LESSON_ID = 'SKL-AS-01';
-const LESSON_VERSION = 1;
+const LESSON_VERSION = 2;
 // Same Apps Script webhook as ADD-05
 const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
 const STORAGE_KEY = 'lp:skill-add-subtract:' + PAGE_ID;
 const ITEMS = GROUPS.flatMap((group, g) => group.map(([a, op, b, answer]) => ({ a, op, b, answer, group: g })));
 
 const EXAMPLES = {
-  '8+5': { title: '8 + 5', steps: [['แยก', '5 = 2 + 3'], ['ครบสิบ', '8 + 2 = 10'], ['รวม', '10 + 3 = 13']] },
-  '38+5': { title: '38 + 5', steps: [['แยก', '5 = 2 + 3'], ['ครบสิบ', '38 + 2 = 40'], ['รวม', '40 + 3 = 43']] },
-  '38+25': { title: '38 + 25', steps: [['สิบ', '30 + 20 = 50'], ['หน่วย', '8 + 5 = 13'], ['รวม', '50 + 13 = 63']] },
-  '13-8': { title: '13 − 8', steps: [['แยก', '13 = 10 + 3'], ['ดูหน่วย', '3 ลบ 8 ไม่พอ → ไปลบที่ 10'], ['ลบที่ 10', '10 − 8 = 2'], ['รวม', '2 + 3 = 5']],
+  '8+5': { title: '8 + 5', steps: [['ครบ 10', '8 + 2 = 10'], ['เหลือ', '5 ใช้ไป 2 เหลือ 3'], ['รวม', '10 + 3 = 13']] },
+  '38+5': { title: '38 + 5', steps: [['แยก', '38 = 30 + 8'], ['สิบ', '30'], ['หน่วย', '8 + 5 = 13'], ['รวม', '30 + 13 = 43']] },
+  '38+25': { title: '38 + 25', steps: [['แยก', ['38 = 30 + 8', 'และ 25 = 20 + 5']], ['สิบ', '30 + 20 = 50'], ['หน่วย', '8 + 5 = 13'], ['รวม', '50 + 13 = 63']] },
+  '13-8': { title: '13 − 8', steps: [['แยก', '13 = 10 + 3'], ['ลบที่ 10', '3 ลบ 8 ไม่พอ → 10 − 8 = 2'], ['รวม', '2 + 3 = 5']],
     right: '5', wrong: '15', caption: '3 − 8 กลับเป็น 8 − 3 ไม่ได้' },
-  '43-8': { title: '43 − 8', steps: [['แยก', '43 = 30 + 10 + 3'], ['ดูหน่วย', '3 ลบ 8 ไม่พอ → ไปลบที่ 10'], ['ลบที่ 10', '10 − 8 = 2'], ['รวม', '30 + 2 + 3 = 35']],
+  '43-8': { title: '43 − 8', steps: [['แยก', '43 = 40 + 3'], ['สิบ', '40 = 30 + 10 (3 ลบ 8 ไม่พอ แบ่ง 10 ออกมา)'], ['หน่วย', '10 − 8 = 2'], ['รวม', '30 + 2 + 3 = 35']],
     right: '35', wrong: '45', caption: '3 − 8 กลับเป็น 8 − 3 ไม่ได้' },
-  '63-25': { title: '63 − 25', steps: [['แยก', '63 = 50 + 10 + 3'], ['ดูหน่วย', '3 ลบ 5 ไม่พอ → ไปลบที่ 10'], ['ลบ', '50 − 20 = 30 และ 10 − 5 = 5'], ['รวม', '30 + 5 + 3 = 38']],
+  '63-25': { title: '63 − 25', steps: [['แยก', ['63 = 60 + 3', 'และ 25 = 20 + 5']], ['สิบ', ['60 − 20 = 40', '40 = 30 + 10 (3 ลบ 5 ไม่พอ แบ่ง 10 ออกมา)']], ['หน่วย', '10 − 5 = 5'], ['รวม', '30 + 5 + 3 = 38']],
     right: '38', wrong: '42', caption: '3 − 5 กลับเป็น 5 − 3 ไม่ได้' },
+  '68-25': { title: '68 − 25 (หน่วยพอลบ)', steps: [['แยก', ['68 = 60 + 8', 'และ 25 = 20 + 5']], ['สิบ', '60 − 20 = 40'], ['หน่วย', '8 − 5 = 3'], ['รวม', '40 + 3 = 43']] },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -165,7 +170,7 @@ function sendToGoogleSheet(payload) {
 
 const data = loadData();
 let round = data.rounds[data.rounds.length - 1];
-if (round && round.items.length >= ITEMS.length) round = null;
+if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
 let index = round ? round.items.length : 0;
 
 /* ---------- current item state ---------- */
@@ -176,52 +181,66 @@ let answered = false;
 let usedFrame = false;
 let answeredAt = 0;
 
-/* Rows of the split diagram. A null part is an empty slot; the last slot of the last row is the answer. */
+/* Rows of the split diagram, always split, tens, ones, total (Lesson Spec 2).
+   A null part is an empty slot; the last slot of the last row is the answer. */
 function diagramRows({ a, op, b }) {
   const _ = null;
   const au = a % 10;
   const bu = b % 10;
-  if (op === '-') {
-    const bt = b - bu;
-    const rest = a - au - 10;
-    const split = [String(a), '=', ...(rest ? [String(rest), '+'] : []), '10', ...(au ? ['+', _] : [])];
-    const rows = [['แยก', split]];
-    if (bt) rows.push(['ลบสิบ', [String(rest), '−', String(bt), '=', _]]);
-    rows.push([bt ? 'ลบหน่วย' : 'ลบที่ 10', ['10', '−', String(bu), '=', _]]);
-    const sum = [];
-    if (rest) sum.push(bt ? _ : String(rest), '+');
-    sum.push(_);
-    if (au) sum.push('+', _);
-    rows.push(['รวม', [...sum, '=', _]]);
-    return rows;
-  }
-  if (a > 9 && b > 9) {
+  const at = a - au;
+  const bt = b - bu;
+  const split = (n) => [String(n), '=', _, '+', _];
+  const both = [['แยก', split(a)], ['', ['และ', ...split(b)]]];
+  if (op === '+') {
+    if (a < 10 && b < 10) {
+      const big = Math.max(a, b);
+      const small = Math.min(a, b);
+      return [
+        ['ครบ 10', [String(big), '+', _, '=', '10']],
+        ['เหลือ', [String(small), 'ใช้ไป', _, 'เหลือ', _]],
+        ['รวม', ['10', '+', _, '=', _]],
+      ];
+    }
+    const twoDigitB = b > 9;
     return [
-      ['สิบ', [String(a - au), '+', String(b - bu), '=', _]],
+      ...(twoDigitB ? both : [['แยก', split(a)]]),
+      ['สิบ', twoDigitB ? [String(at), '+', String(bt), '=', _] : [_]],
       ['หน่วย', [String(au), '+', String(bu), '=', _]],
       ['รวม', [_, '+', _, '=', _]],
     ];
   }
-  // one addend is a single digit: split it to complete a ten
-  const big = a >= b ? a : b;
-  const small = a >= b ? b : a;
-  const toTen = 10 - (big % 10);
-  if (small === toTen) {
-    const rows = [['หน่วย', [String(big % 10), '+', String(small), '=', _]]];
-    rows.push(['รวม', big > 9 ? [String(big - (big % 10)), '+', _, '=', _] : [_]]);
-    return rows;
+  const borrow = au < bu;
+  if (a < 20 && b < 10) {
+    return [
+      ['แยก', [String(a), '=', '10', '+', _]],
+      ['ลบที่ 10', ['10', '−', String(bu), '=', _]],
+      ['รวม', [_, '+', _, '=', _]],
+    ];
   }
-  return [
-    ['แยก', [String(small), '=', _, '+', _]],
-    ['ครบสิบ', [String(big), '+', _, '=', String(big + toTen)]],
-    ['รวม', [String(big + toTen), '+', _, '=', _]],
-  ];
+  const rows = bt ? [...both] : [['แยก', split(a)]];
+  if (bt) rows.push(['สิบ', [String(at), '−', String(bt), '=', _]]);
+  if (borrow) rows.push([bt ? '' : 'สิบ', [String(at - bt), '=', _, '+', '10']]);
+  rows.push(['หน่วย', [borrow ? '10' : String(au), '−', String(bu), '=', _]]);
+  rows.push(['รวม', borrow ? [_, '+', _, '+', _, '=', _] : [_, '+', _, '=', _]]);
+  return rows;
 }
+
+const hasModel = () => MODEL_ITEMS.includes(index + 1);
 
 function renderDiagram() {
   const box = $('diagram');
   box.textContent = '';
   fields = [];
+  const model = hasModel();
+  $('model').hidden = !model;
+  $('layout').classList.toggle('single', !model);
+  if (!model) {
+    const field = el('button', 'blank');
+    field.type = 'button';
+    fields.push(field);
+    finishFields();
+    return;
+  }
   diagramRows(ITEMS[index]).forEach(([label, parts]) => {
     const row = el('div', 'row');
     row.append(el('span', 'label', label));
@@ -237,17 +256,26 @@ function renderDiagram() {
     });
     box.append(row);
   });
+  finishFields();
+}
+
+function finishFields() {
   const last = fields[fields.length - 1];
   last.classList.add('answer');
   last.setAttribute('aria-label', 'ช่องคำตอบ');
   values = fields.map(() => '');
-  active = fields.length - 1;
+  // start at the first empty slot of the diagram
+  active = 0;
 }
 
 function renderFrames() {
   const box = $('frames');
   box.textContent = '';
-  for (let f = 0; f < 2; f++) {
+  if (!hasModel()) return;
+  const { a, op, b } = ITEMS[index];
+  // subtraction with enough ones uses a single frame
+  const frames = op === '-' && a % 10 >= b % 10 ? 1 : 2;
+  for (let f = 0; f < frames; f++) {
     const frame = el('div', 'frame');
     for (let c = 0; c < 10; c++) {
       const cell = el('button', 'cell');
@@ -271,7 +299,8 @@ function renderList() {
     if (item.group !== ITEMS[index].group) return;
     const done = round && round.items[i];
     const line = el('div', 'problem' + (i === index && !done ? ' current' : ''));
-    if (!done) line.textContent = `${text(item)} = ?`;
+    if (!done && i === index && !hasModel()) line.append(`${text(item)} = `, fields[0]);
+    else if (!done) line.textContent = `${text(item)} = ?`;
     else {
       line.append(`${text(item)} = ${item.answer} `);
       if (done.isCorrect) line.append(el('span', 'tick', '✓'));
@@ -282,7 +311,7 @@ function renderList() {
 }
 
 function needsAllBlanks() {
-  return index === 0 && values.slice(0, -1).some((v) => v === '');
+  return values.slice(0, -1).some((v) => v === '');
 }
 
 function refresh() {
@@ -303,8 +332,8 @@ function showItem() {
   usedFrame = false;
   $('work').hidden = false;
   $('done').hidden = true;
-  renderList();
   renderDiagram();
+  renderList();
   renderFrames();
   refresh();
 }
@@ -321,7 +350,7 @@ function submit() {
   const item = ITEMS[index];
   const now = new Date().toISOString();
   if (!round) {
-    round = { round: data.rounds.length + 1, startedAt: now, finishedAt: null, items: [] };
+    round = { round: data.rounds.length + 1, lessonVersion: LESSON_VERSION, startedAt: now, finishedAt: null, items: [] };
     data.rounds.push(round);
   }
   const answer = Number(values[values.length - 1]);
@@ -335,8 +364,8 @@ function submit() {
     expected: item.answer,
     answer,
     isCorrect: answer === item.answer,
-    blanks: values.slice(0, -1).map((v) => (v === '' ? null : Number(v))),
-    usedTenFrame: usedFrame,
+    hasModel: hasModel(),
+    ...(hasModel() && { blanks: values.slice(0, -1).map(Number), usedTenFrame: usedFrame }),
   };
   round.items.push(record);
   if (round.items.length === ITEMS.length) round.finishedAt = now;
@@ -347,7 +376,7 @@ function submit() {
     section: PAGE_ID,
     attempts: 1,
     ...record,
-    blanks: JSON.stringify(record.blanks),
+    blanks: record.hasModel ? JSON.stringify(record.blanks) : '',
     pageId: PAGE_ID,
     round: round.round,
     roundStartedAt: round.startedAt,
@@ -398,7 +427,9 @@ function buildExamples() {
     const block = el('div', 'example');
     block.append(el('h3', '', ex.title));
     const steps = el('dl', 'steps');
-    ex.steps.forEach(([label, body]) => steps.append(el('dt', '', label), el('dd', '', body)));
+    ex.steps.forEach(([label, body]) =>
+      [].concat(body).forEach((line, i) => steps.append(el('dt', '', i ? '' : label), el('dd', '', line))),
+    );
     block.append(steps);
     if (ex.right) {
       const judge = el('div', 'judge');
