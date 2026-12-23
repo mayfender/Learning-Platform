@@ -6,8 +6,8 @@
 <title>ชุดเลขบวกลบ หน้า 5</title>
 <link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@600;700&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#F2F7F3; --panel:#fff; --text:#24302b; --muted:#66746d; --line:#d5ded8; --accent:#FF7A45; --ok:#23796c; --note:#8a5a00; --dot:#FF7A45; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --muted:#a3b0aa; --line:#414a46; --ok:#5fc9b8; --note:#e8bc6a; } }
+  :root { --bg:#F2F7F3; --panel:#fff; --text:#24302b; --muted:#66746d; --line:#d5ded8; --accent:#FF7A45; --ok:#23796c; --note:#8a5a00; --part:#2f6fd0; --take:#8a4fc4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --muted:#a3b0aa; --line:#414a46; --ok:#5fc9b8; --note:#e8bc6a; --part:#7fb0ff; --take:#c79bf0; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:'Noto Sans Thai',sans-serif; line-height:1.6; }
   h1, h2, h3 { font-family:'Kodchasan','Noto Sans Thai',sans-serif; margin:0; line-height:1.4; }
@@ -19,32 +19,46 @@
   button.primary { background:var(--accent); border-color:var(--accent); color:#24160f; font-weight:600; }
   button:disabled { opacity:.4; cursor:default; }
   a { color:inherit; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:12px; }
-  .layout { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
-  @media (min-width:700px) { .layout { grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:start; } }
-  .layout .panel { margin:0; }
-  .layout.single { grid-template-columns:minmax(0,1fr); width:100%; max-width:520px; margin:0 auto; }
-  .problem { font-size:1.35rem; padding:4px 10px; border-radius:10px; border:2px solid transparent; font-variant-numeric:tabular-nums; }
-  .problem.current { border-color:var(--accent); font-weight:600; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; margin:0 auto 12px; max-width:760px; }
+  .problem { font-size:1.35rem; padding:4px 10px; border-radius:10px; font-variant-numeric:tabular-nums; }
   .problem .said { font-size:.95rem; color:var(--muted); display:block; }
   .problem .tick { color:var(--ok); font-weight:600; }
-  .problem.current:has(.blank) { display:flex; align-items:center; gap:8px; }
-  .row { font-size:1.25rem; display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:6px 0; font-variant-numeric:tabular-nums; }
-  .row .label { font-size:.95rem; color:var(--muted); min-width:3.2em; }
-  .blank { width:50px; font-size:1.25rem; padding:0; border-style:dashed; }
-  .blank.answer { width:64px; border-style:solid; }
-  .blank.active { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .frames { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px; }
-  .frame { display:grid; grid-template-columns:repeat(5,48px); border:2px solid var(--muted); border-radius:8px; overflow:hidden; }
-  .cell { width:48px; height:48px; min-width:0; min-height:0; padding:0; border:1px solid var(--line); border-radius:0; background:transparent; }
-  .cell.on::after { content:''; display:block; width:32px; height:32px; margin:auto; border-radius:50%; background:var(--dot); }
-  .frames-title { text-align:center; margin-top:14px; color:var(--muted); }
+  .current { border:2px solid var(--accent); border-radius:14px; padding:6px 0; margin:6px -6px; }
+  .stage { position:relative; width:100%; font-variant-numeric:tabular-nums; }
+  .stage > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .stage line { stroke-width:3; stroke-linecap:round; }
+  .stage line.loose { stroke:var(--tone); stroke-dasharray:5 7; opacity:.75; transition:opacity .3s; }
+  .stage line.solid { stroke:var(--ok); opacity:0; transition:opacity .3s; }
+  .stage g.match line.loose { opacity:0; }
+  .stage g.match line.solid { opacity:1; }
+  .toneA { --tone:var(--part); }
+  .toneB { --tone:var(--take); }
+  .item { position:absolute; left:0; top:0; white-space:nowrap; will-change:transform; }
+  .chip, .symbol, .answerBox { height:52px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; line-height:1; }
+  .symbol { width:34px; }
+  .chip { width:64px; padding:0; border:2px solid transparent; background:transparent; font-weight:600; }
+  .chip .num { border-bottom:3px dashed var(--tone); padding:4px 2px 3px; }
+  .chip.open .num, .chip:disabled .num { border-bottom-style:solid; }
+  .chip:disabled, .bubble:disabled { opacity:1; cursor:default; }
+  .answerBox { width:76px; padding:0; font-weight:600; }
+  .answerBox:disabled { opacity:1; border-color:var(--line); }
+  .bubble { border-radius:50%; min-width:0; min-height:0; padding:0; border:3px solid var(--tone); font-size:1.4rem; font-weight:600; display:flex; align-items:center; justify-content:center; overflow:hidden; background:color-mix(in srgb, var(--tone) 9%, var(--panel)); }
+  .bubble.empty { border-style:dashed; }
+  .badge { border-radius:50%; border:3px solid var(--tone); background:var(--panel); display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:600; }
+  .active { box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent); border-color:var(--accent); border-style:solid; }
+  .close { width:48px; height:48px; border:0; background:transparent; padding:0; display:flex; align-items:center; justify-content:center; }
+  .close span { width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:1.05rem; line-height:1; }
+  .takeAll { font-size:.85rem; font-weight:600; color:var(--take); line-height:1.3; pointer-events:none; }
+  .hint { text-align:center; color:var(--muted); font-size:.95rem; }
+  .result { text-align:center; font-size:1.1rem; }
+  .result .tick { color:var(--ok); font-weight:600; font-size:1.4rem; }
+  .result .said { color:var(--muted); }
   .dock { position:sticky; bottom:0; background:var(--bg); padding:8px 0; margin-top:8px; }
   .keys { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
   .keys button { font-size:1.35rem; padding:0; }
   .keys button.primary { font-size:1.1rem; }
   .next { display:block; width:100%; max-width:520px; margin:0 auto; font-size:1.1rem; }
-  .notice { text-align:center; color:var(--muted); margin:0 0 6px; }
+  .notice { text-align:center; color:var(--note); margin:0 0 6px; font-size:.95rem; line-height:1.5; }
   .overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); overflow-y:auto; padding:12px; z-index:5; }
   .card { max-width:620px; margin:0 auto; background:var(--panel); border-radius:16px; padding:16px; }
   .example { border-top:1px solid var(--line); margin-top:12px; }
@@ -57,7 +71,12 @@
   .card-actions button { width:100%; }
   .done { text-align:center; padding:32px 12px; }
   .done button { margin:8px; }
-  @media (prefers-reduced-motion: no-preference) { .cell.on::after { animation:drop .2s ease-out; } @keyframes drop { from { transform:scale(.4); } } }
+  .mini { display:block; width:150px; max-width:100%; margin:4px auto; }
+  .mini line { stroke:var(--ok); stroke-width:3; }
+  .mini circle { fill:none; stroke:var(--part); stroke-width:3; }
+  .mini text { fill:var(--text); font-size:20px; font-weight:600; text-anchor:middle; dominant-baseline:central; }
+  @media (prefers-reduced-motion: no-preference) { .digit { display:inline-block; animation:slide .15s ease-out; } @keyframes slide { from { transform:translateY(-70%); opacity:0; } } }
+  @media (prefers-reduced-motion: reduce) { .stage line { transition:none !important; } }
 </style>
 </head>
 <body>
@@ -69,17 +88,9 @@
   </header>
 
   <main id="work">
-    <div class="layout" id="layout">
-      <section class="panel" id="list" aria-label="โจทย์"></section>
-      <section class="panel" id="model">
-        <h2>แผนผังแยกเลข</h2>
-        <div id="diagram"></div>
-        <div class="frames-title">กล่อง 10 ช่อง</div>
-        <div class="frames" id="frames"></div>
-      </section>
-    </div>
+    <section class="panel" id="list" aria-label="โจทย์"></section>
     <div class="dock">
-      <p class="notice" id="notice" hidden>เติมแผนผังแยกเลขให้ครบทุกช่องก่อน</p>
+      <div id="notice" aria-live="polite"></div>
       <div class="keys" id="keys"></div>
       <button type="button" class="primary next" id="next" hidden>ข้อถัดไป</button>
     </div>
@@ -103,8 +114,6 @@
 'use strict';
 const PAGE_ID = 'P5';
 const EXAMPLE_KEYS = ["38+5","38+25","13-8","43-8","63-25","68-25"];
-// Item numbers that show the split diagram and ten frames (Lesson Spec 3.3)
-const MODEL_ITEMS = [2,3];
 // Items from Lesson Spec SKL-AS-01 table 5: [a, operator, b, answer], one array per displayed group.
 const GROUPS = [
   [[73,"-",8,65],[73,"-",28,45],[45,"+",28,73],[35,"+",58,93]],
@@ -117,7 +126,7 @@ const GROUPS = [
 ];
 
 const LESSON_ID = 'SKL-AS-01';
-const LESSON_VERSION = 2;
+const LESSON_VERSION = 3;
 // Same Apps Script webhook as ADD-05
 const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
 const STORAGE_KEY = 'lp:skill-add-subtract:' + PAGE_ID;
@@ -169,127 +178,435 @@ function sendToGoogleSheet(payload) {
 }
 
 const data = loadData();
+data.lessonVersion = LESSON_VERSION;
 let round = data.rounds[data.rounds.length - 1];
 if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
 let index = round ? round.items.length : 0;
 
-/* ---------- current item state ---------- */
-let values = [];
-let fields = [];
-let active = 0;
-let answered = false;
-let usedFrame = false;
-let answeredAt = 0;
+/* ---------- number bonds (Lesson Spec SKL-AS-02) ---------- */
+const MAX_SPLITS = 4; // per number in the question
+const LEVEL = 96;     // vertical distance between a circle and its two parts
+const ROW_Y = 46;     // centre of the question row
+const HINT_TEXT = 'แตะตัวเลขเพื่อแยกเป็น 2 ส่วน';
+const TAKE_TEXT = 'ลบออกทุกส่วน';
+const LIMIT_TEXT = 'แยกได้เท่านี้ ถ้าจะแยกวงอื่น ปิดบางวงก่อน';
 
-/* Rows of the split diagram, always split, tens, ones, total (Lesson Spec 2).
-   A null part is an empty slot; the last slot of the last row is the answer. */
-function diagramRows({ a, op, b }) {
-  const _ = null;
-  const au = a % 10;
-  const bu = b % 10;
-  const at = a - au;
-  const bt = b - bu;
-  const split = (n) => [String(n), '=', _, '+', _];
-  const both = [['แยก', split(a)], ['', ['และ', ...split(b)]]];
-  if (op === '+') {
-    if (a < 10 && b < 10) {
-      const big = Math.max(a, b);
-      const small = Math.min(a, b);
-      return [
-        ['ครบ 10', [String(big), '+', _, '=', '10']],
-        ['เหลือ', [String(small), 'ใช้ไป', _, 'เหลือ', _]],
-        ['รวม', ['10', '+', _, '=', _]],
-      ];
-    }
-    const twoDigitB = b > 9;
-    return [
-      ...(twoDigitB ? both : [['แยก', split(a)]]),
-      ['สิบ', twoDigitB ? [String(at), '+', String(bt), '=', _] : [_]],
-      ['หน่วย', [String(au), '+', String(bu), '=', _]],
-      ['รวม', [_, '+', _, '=', _]],
-    ];
-  }
-  const borrow = au < bu;
-  if (a < 20 && b < 10) {
-    return [
-      ['แยก', [String(a), '=', '10', '+', _]],
-      ['ลบที่ 10', ['10', '−', String(bu), '=', _]],
-      ['รวม', [_, '+', _, '=', _]],
-    ];
-  }
-  const rows = bt ? [...both] : [['แยก', split(a)]];
-  if (bt) rows.push(['สิบ', [String(at), '−', String(bt), '=', _]]);
-  if (borrow) rows.push([bt ? '' : 'สิบ', [String(at - bt), '=', _, '+', '10']]);
-  rows.push(['หน่วย', [borrow ? '10' : String(au), '−', String(bu), '=', _]]);
-  rows.push(['รวม', borrow ? [_, '+', _, '+', _, '=', _] : [_, '+', _, '=', _]]);
-  return rows;
+let roots = [];        // [a, b]: a node is { id, value, operand, path, parts, open, warn }
+let selected = null;   // the node being typed into, null = the answer box
+let answerValue = '';
+let answered = false;
+let usedBond = false;
+let limitHit = false;
+let answeredAt = 0;
+let lastTap = { time: 0, x: 0, y: 0 };
+let nextId = 0;
+
+const makeNode = (operand, path, value) => ({ id: ++nextId, operand, path, value, parts: null, open: false, warn: false });
+const openPairs = (node) => (node.open ? 1 + openPairs(node.parts[0]) + openPairs(node.parts[1]) : 0);
+const leafCount = (node) => (node.open ? leafCount(node.parts[0]) + leafCount(node.parts[1]) : 1);
+const contains = (node, target) => node === target || (node.open && node.parts.some((p) => contains(p, target)));
+const canSplit = (node) => node.value !== '' && Number(node.value) >= 2;
+
+function pairState(node) {
+  const [left, right] = node.parts;
+  const filled = node.value !== '' && left.value !== '' && right.value !== '';
+  return { filled, match: filled && Number(left.value) + Number(right.value) === Number(node.value) };
 }
 
-const hasModel = () => MODEL_ITEMS.includes(index + 1);
+function visiblePairs() {
+  const out = [];
+  const walk = (node) => {
+    if (!node.open) return;
+    out.push(node);
+    node.parts.forEach(walk);
+  };
+  roots.forEach(walk);
+  return out;
+}
 
-function renderDiagram() {
-  const box = $('diagram');
-  box.textContent = '';
-  fields = [];
-  const model = hasModel();
-  $('model').hidden = !model;
-  $('layout').classList.toggle('single', !model);
-  if (!model) {
-    const field = el('button', 'blank');
-    field.type = 'button';
-    fields.push(field);
-    finishFields();
+/* A mismatch message appears only after the child has moved away from that pair. */
+function checkPairs(moved) {
+  const visible = visiblePairs();
+  const walk = (node) => {
+    if (!node.parts) return;
+    const { filled, match } = pairState(node);
+    if (!visible.includes(node) || !filled || match) node.warn = false;
+    else if (moved && !node.parts.includes(selected)) node.warn = true;
+    node.parts.forEach(walk);
+  };
+  roots.forEach(walk);
+}
+
+/* Ignore the second tap of a double tap on the same spot. */
+function isDoubleTap(event) {
+  if (!event || !event.detail) return false;
+  const again = Date.now() - lastTap.time < 400 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 40;
+  if (!again) lastTap = { time: Date.now(), x: event.clientX, y: event.clientY };
+  return again;
+}
+
+function select(node) {
+  selected = node;
+  limitHit = false;
+  checkPairs(true);
+  update();
+}
+
+function split(node) {
+  const root = roots[node.operand];
+  // reopening brings back every pair that was folded inside it
+  let cost = 1;
+  if (node.parts) cost += openPairs(node.parts[0]) + openPairs(node.parts[1]);
+  if (openPairs(root) + cost > MAX_SPLITS) {
+    selected = node === root ? selected : node;
+    limitHit = true;
+    checkPairs(true);
+    update();
     return;
   }
-  diagramRows(ITEMS[index]).forEach(([label, parts]) => {
-    const row = el('div', 'row');
-    row.append(el('span', 'label', label));
-    parts.forEach((part) => {
-      if (part !== null) { row.append(el('span', '', part)); return; }
-      const field = el('button', 'blank');
-      field.type = 'button';
-      const i = fields.length;
-      field.setAttribute('aria-label', 'ช่องว่าง ' + (i + 1));
-      field.addEventListener('click', () => { active = i; refresh(); });
-      fields.push(field);
-      row.append(field);
+  if (!node.parts) node.parts = [makeNode(node.operand, node.path, ''), makeNode(node.operand, node.path, '')];
+  node.parts[0].path = pathOf(node, 'L');
+  node.parts[1].path = pathOf(node, 'R');
+  node.open = true;
+  usedBond = true;
+  select(node.parts[0]);
+}
+
+/* path of a child circle: "L", "LR", ... (the number in the question is "") */
+const pathOf = (parent, side) => parent.path + side;
+
+function tapCircle(node, event) {
+  if (answered || isDoubleTap(event)) return;
+  if (!node.open && canSplit(node)) split(node);
+  else select(node);
+}
+
+function tapNumber(operand, event) {
+  if (answered || isDoubleTap(event) || roots[operand].open) return;
+  split(roots[operand]);
+}
+
+function closePair(node, event) {
+  if (answered || isDoubleTap(event)) return;
+  const hidden = node.parts.some((p) => contains(p, selected));
+  node.open = false;
+  select(hidden ? null : selected);
+}
+
+function bondRecords() {
+  const out = [];
+  const walk = (node, visible) => {
+    if (!node.parts) return;
+    const toNumber = (v) => (v === '' ? null : Number(v));
+    out.push({
+      operand: node.operand ? 'b' : 'a',
+      path: node.path,
+      whole: toNumber(node.value),
+      parts: node.parts.map((p) => toNumber(p.value)),
+      matches: pairState(node).match,
+      closed: !(visible && node.open),
     });
-    box.append(row);
-  });
-  finishFields();
+    node.parts.forEach((p) => walk(p, visible && node.open));
+  };
+  roots.forEach((root) => walk(root, true));
+  return out;
 }
 
-function finishFields() {
-  const last = fields[fields.length - 1];
-  last.classList.add('answer');
-  last.setAttribute('aria-label', 'ช่องคำตอบ');
-  values = fields.map(() => '');
-  // start at the first empty slot of the diagram
-  active = 0;
-}
+/* ---------- stage: positions, lines and animation ---------- */
+const SVG = 'http://www.w3.org/2000/svg';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const stage = el('div', 'stage');
+const svg = document.createElementNS(SVG, 'svg');
+const items = new Map(); // key -> animated element
+const links = new Map(); // child key -> { group, from, to, lines }
+let frameId = 0;
+let fresh = true;
 
-function renderFrames() {
-  const box = $('frames');
-  box.textContent = '';
-  if (!hasModel()) return;
-  const { a, op, b } = ITEMS[index];
-  // subtraction with enough ones uses a single frame
-  const frames = op === '-' && a % 10 >= b % 10 ? 1 : 2;
-  for (let f = 0; f < frames; f++) {
-    const frame = el('div', 'frame');
-    for (let c = 0; c < 10; c++) {
-      const cell = el('button', 'cell');
-      cell.type = 'button';
-      cell.setAttribute('aria-label', `กล่อง ${f + 1} ช่อง ${c + 1}`);
-      cell.setAttribute('aria-pressed', 'false');
-      cell.addEventListener('click', () => {
-        cell.setAttribute('aria-pressed', String(cell.classList.toggle('on')));
-        usedFrame = true;
-      });
-      frame.append(cell);
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+const progress = (now, start, duration) => (duration ? Math.min(1, Math.max(0, (now - start) / duration)) : now >= start ? 1 : 0);
+
+/* Move an element to (x, y). A new element grows out of `origin`. */
+function place(key, create, x, y, origin, delay) {
+  let item = items.get(key);
+  const now = performance.now();
+  const still = reduceMotion.matches || fresh;
+  if (!item) {
+    const node = create();
+    node.classList.add('item');
+    stage.append(node);
+    const from = origin && !still ? origin : { x, y };
+    item = { node, x: from.x, y: from.y, s: origin && !still ? 0 : 1 };
+    items.set(key, item);
+    if (origin && !still) {
+      // the line stretches first, then the circle grows at its tip
+      Object.assign(item, { fx: from.x, fy: from.y, fs: 0, tx: x, ty: y, ts: 1, start: now + delay, move: 260, growAt: now + delay + 180, grow: 220 });
+    } else {
+      Object.assign(item, { fx: x, fy: y, fs: 1, tx: x, ty: y, ts: 1, start: now, move: 0, growAt: now, grow: 0 });
     }
-    box.append(frame);
+  } else if (item.dead || item.tx !== x || item.ty !== y) {
+    item.dead = false;
+    item.node.style.pointerEvents = '';
+    const move = still ? 0 : 250;
+    Object.assign(item, { fx: item.x, fy: item.y, fs: item.s, tx: x, ty: y, ts: 1, start: now, move, growAt: now, grow: move });
   }
+  item.used = true;
+  return item;
+}
+
+/* Fold an element back into `target`, then remove it. */
+function retire(key, item, target) {
+  if (item.dead) return;
+  const duration = reduceMotion.matches || fresh ? 0 : 250;
+  const to = target || item;
+  item.dead = true;
+  item.node.style.pointerEvents = 'none';
+  Object.assign(item, { fx: item.x, fy: item.y, fs: item.s, tx: to.x, ty: to.y, ts: 0, start: performance.now(), move: duration, growAt: performance.now(), grow: duration });
+}
+
+function frame() {
+  frameId = 0;
+  const now = performance.now();
+  let busy = false;
+  items.forEach((item, key) => {
+    const p = progress(now, item.start, item.move);
+    const g = progress(now, item.growAt, item.grow);
+    item.x = item.fx + (item.tx - item.fx) * ease(p);
+    item.y = item.fy + (item.ty - item.fy) * ease(p);
+    item.s = item.fs + (item.ts - item.fs) * ease(g);
+    item.node.style.transform = `translate(${item.x}px, ${item.y}px) translate(-50%, -50%) scale(${item.s})`;
+    if (p < 1 || g < 1) busy = true;
+    else if (item.dead) {
+      item.node.remove();
+      items.delete(key);
+    }
+  });
+  links.forEach((link, key) => {
+    const from = items.get(link.from);
+    const to = items.get(link.to);
+    if (!from || !to) {
+      link.group.remove();
+      links.delete(key);
+      return;
+    }
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const start = Math.min(link.fromRadius, length / 2);
+    const end = Math.min(link.toRadius * to.s, length / 2);
+    link.lines.forEach((line) => {
+      line.setAttribute('x1', from.x + (dx / length) * start);
+      line.setAttribute('y1', from.y + (dy / length) * start);
+      line.setAttribute('x2', to.x - (dx / length) * end);
+      line.setAttribute('y2', to.y - (dy / length) * end);
+    });
+  });
+  if (busy) frameId = requestAnimationFrame(frame);
+}
+
+function linkTo(childKey, parentKey, tone, match, fromRadius, toRadius) {
+  let link = links.get(childKey);
+  if (!link) {
+    const group = document.createElementNS(SVG, 'g');
+    const lines = ['loose', 'solid'].map((name) => {
+      const line = document.createElementNS(SVG, 'line');
+      line.setAttribute('class', name);
+      group.append(line);
+      return line;
+    });
+    svg.append(group);
+    link = { group, lines, to: childKey };
+    links.set(childKey, link);
+  }
+  Object.assign(link, { from: parentKey, fromRadius, toRadius });
+  link.group.setAttribute('class', tone + (match ? ' match' : ''));
+}
+
+const toneOf = (operand) => (operand && ITEMS[index].op === '-' ? 'toneB' : 'toneA');
+
+function makeButton(className, onClick) {
+  const button = el('button', className);
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function showValue(node, value) {
+  if (node.dataset.value === value) return;
+  node.dataset.value = value;
+  node.textContent = '';
+  if (value !== '') node.append(el('span', 'digit', value));
+}
+
+function layout() {
+  const item = ITEMS[index];
+  const width = stage.clientWidth;
+  if (!width) return;
+  items.forEach((it) => { it.used = false; });
+
+  const [rootA, rootB] = roots;
+  const open = roots.filter((r) => r.open);
+  const widest = Math.max(...roots.map((r) => (r.open ? leafCount(r) : 1)));
+  const slot = Math.max(54, Math.min(70, Math.floor(width / widest)));
+  const size = Math.min(54, slot - 4);
+  const treeWidth = (root) => leafCount(root) * slot;
+  const clamp = (center, w) => Math.min(Math.max(center, w / 2), width - w / 2);
+
+  // question row: a, operator, b, =, answer
+  const left = (width - 288) / 2;
+  let ax = left + 32;
+  let bx = left + 138;
+  let stacked = false;
+  let centerA = 0;
+  let centerB = 0;
+  if (open.length === 2) {
+    const wa = treeWidth(rootA);
+    const wb = treeWidth(rootB);
+    const total = wa + 16 + wb;
+    const start = (width - total) / 2;
+    const overflow = Math.max(0, start + wa + 16 + wb / 2 + 150 - width);
+    stacked = total > width || overflow > start;
+    if (!stacked) {
+      ax = centerA = start - overflow + wa / 2;
+      bx = centerB = start - overflow + wa + 16 + wb / 2;
+    }
+  }
+  if (rootA.open && !centerA) centerA = clamp(ax, treeWidth(rootA));
+  if (rootB.open && !centerB) centerB = clamp(bx, treeWidth(rootB));
+
+  const chip = (operand, x) => {
+    const key = 'chip' + operand;
+    const it = place(key, () => {
+      const button = makeButton('chip ' + toneOf(operand), (e) => tapNumber(operand, e));
+      button.append(el('span', 'num', operand ? item.b : item.a));
+      return button;
+    }, x, ROW_Y);
+    it.node.disabled = answered;
+    it.node.classList.toggle('open', roots[operand].open);
+    return key;
+  };
+  chip(0, ax);
+  place('op', () => el('div', 'symbol', sign(item.op)), (ax + bx) / 2, ROW_Y);
+  chip(1, bx);
+  place('eq', () => el('div', 'symbol', '='), bx + 53, ROW_Y);
+  const answer = place('answer', () => {
+    const button = makeButton('answerBox', () => { if (!answered) select(null); });
+    button.setAttribute('aria-label', 'ช่องคำตอบ');
+    return button;
+  }, bx + 112, ROW_Y).node;
+  showValue(answer, answered ? String(item.answer) : answerValue);
+  answer.disabled = answered;
+  answer.classList.toggle('active', !answered && selected === null);
+
+  let bottom = ROW_Y + 28;
+  const linked = new Set();
+  let target = null;
+
+  const drawTree = (root, rootKey, rootX, rootY, center) => {
+    let leaf = 0;
+    const first = center - treeWidth(root) / 2;
+    // x positions: leaves side by side, a parent sits midway above its two parts
+    const xs = new Map();
+    const measure = (node) => {
+      const x = node.open ? (measure(node.parts[0]) + measure(node.parts[1])) / 2 : first + (leaf++ + 0.5) * slot;
+      xs.set(node, x);
+      return x;
+    };
+    measure(root);
+    const draw = (node, key, x, y) => {
+      if (!node.open) return;
+      const { match } = pairState(node);
+      const origin = items.get(key);
+      node.parts.forEach((part, side) => {
+        const partKey = 'n' + part.id;
+        const px = xs.get(part);
+        const py = y + LEVEL;
+        const it = place(partKey, () => makeButton('bubble ' + toneOf(part.operand), (e) => tapCircle(part, e)), px, py, { x: origin.tx, y: origin.ty }, side * 60);
+        const button = it.node;
+        button.style.width = button.style.height = size + 'px';
+        showValue(button, part.value);
+        button.setAttribute('aria-label', part.value === '' ? 'ช่องว่าง' : part.value);
+        button.classList.toggle('empty', part.value === '');
+        button.classList.toggle('active', !answered && selected === part);
+        button.disabled = answered;
+        linkTo(partKey, key, toneOf(part.operand), match, 26, size / 2);
+        linked.add(partKey);
+        if (selected === part) target = { y: py, size };
+        bottom = Math.max(bottom, py + size / 2);
+        draw(part, partKey, px, py);
+      });
+      if (!answered) {
+        const mid = (xs.get(node.parts[0]) + xs.get(node.parts[1])) / 2;
+        const close = place('x' + node.id, () => {
+          const button = makeButton('close', (e) => closePair(node, e));
+          button.append(el('span', '', '×'));
+          return button;
+        }, (x + mid) / 2, y + LEVEL / 2 - 2, { x, y }, 0).node;
+        close.setAttribute('aria-label', 'ปิดวงของ ' + node.value);
+      }
+    };
+    draw(root, rootKey, rootX, rootY);
+  };
+
+  const takeLabel = (x, y) => place('take', () => el('div', 'takeAll', TAKE_TEXT), clamp(x, 100), y - 36);
+
+  if (rootA.open) drawTree(rootA, 'chip0', ax, ROW_Y, centerA);
+  if (rootB.open) {
+    if (stacked) {
+      const y = bottom + 58;
+      place('badge', () => el('div', 'badge ' + toneOf(1), item.b), centerB, y);
+      items.get('badge').node.style.width = items.get('badge').node.style.height = '52px';
+      bottom = y + 26;
+      drawTree(rootB, 'badge', centerB, y, centerB);
+      if (item.op === '-') takeLabel(centerB, y);
+    } else {
+      drawTree(rootB, 'chip1', bx, ROW_Y, centerB);
+      if (item.op === '-') takeLabel(bx, ROW_Y);
+    }
+  }
+
+  // fold away whatever is no longer shown
+  const parentOf = new Map();
+  links.forEach((link, key) => parentOf.set(key, link.from));
+  items.forEach((it, key) => {
+    if (it.used) return;
+    let parentKey = parentOf.get(key);
+    while (parentKey && items.get(parentKey) && !items.get(parentKey).used) parentKey = parentOf.get(parentKey);
+    const parent = parentKey && items.get(parentKey);
+    retire(key, it, parent ? { x: parent.tx, y: parent.ty } : null);
+  });
+
+  stage.style.height = bottom + 8 + 'px';
+  if (!frameId) frameId = requestAnimationFrame(frame);
+  fresh = false;
+  return target;
+}
+
+/* Keep the selected circle above the keypad. */
+function reveal(target) {
+  if (!target) return;
+  const bottom = stage.getBoundingClientRect().top + target.y + target.size / 2 + 12;
+  const limit = window.innerHeight - document.querySelector('.dock').offsetHeight;
+  if (bottom > limit) window.scrollBy({ top: bottom - limit, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+}
+
+function renderNotice() {
+  const box = $('notice');
+  const messages = new Set();
+  if (!answered) {
+    visiblePairs().forEach((node) => { if (node.warn) messages.add(`สองวงนี้รวมกันยังไม่ได้ ${node.value}`); });
+    if (limitHit) messages.add(LIMIT_TEXT);
+  }
+  box.textContent = '';
+  messages.forEach((message) => box.append(el('p', 'notice', message)));
+}
+
+function update() {
+  renderNotice();
+  $('submit').disabled = answerValue === '';
+  $('keys').hidden = answered;
+  $('next').hidden = !answered;
+  $('progress').textContent = `ข้อ ${index + 1} จาก ${ITEMS.length}`;
+  reveal(layout());
 }
 
 function renderList() {
@@ -298,9 +615,16 @@ function renderList() {
   ITEMS.forEach((item, i) => {
     if (item.group !== ITEMS[index].group) return;
     const done = round && round.items[i];
-    const line = el('div', 'problem' + (i === index && !done ? ' current' : ''));
-    if (!done && i === index && !hasModel()) line.append(`${text(item)} = `, fields[0]);
-    else if (!done) line.textContent = `${text(item)} = ?`;
+    if (i === index) {
+      const current = el('div', 'current');
+      const below = el('div', 'hint', HINT_TEXT);
+      below.id = 'below';
+      current.append(stage, below);
+      box.append(current);
+      return;
+    }
+    const line = el('div', 'problem');
+    if (!done) line.textContent = `${text(item)} = ?`;
     else {
       line.append(`${text(item)} = ${item.answer} `);
       if (done.isCorrect) line.append(el('span', 'tick', '✓'));
@@ -310,39 +634,38 @@ function renderList() {
   });
 }
 
-function needsAllBlanks() {
-  return values.slice(0, -1).some((v) => v === '');
-}
-
-function refresh() {
-  fields.forEach((field, i) => {
-    field.textContent = values[i];
-    field.classList.toggle('active', !answered && i === active);
-    field.disabled = answered;
-  });
-  $('submit').disabled = values[values.length - 1] === '' || needsAllBlanks();
-  $('notice').hidden = answered || !needsAllBlanks();
-  $('keys').hidden = answered;
-  $('next').hidden = !answered;
-  $('progress').textContent = `ข้อ ${index + 1} จาก ${ITEMS.length}`;
-}
-
 function showItem() {
+  const item = ITEMS[index];
   answered = false;
-  usedFrame = false;
+  answerValue = '';
+  selected = null;
+  usedBond = false;
+  limitHit = false;
+  roots = [makeNode(0, '', String(item.a)), makeNode(1, '', String(item.b))];
+  items.clear();
+  links.clear();
+  svg.textContent = '';
+  stage.textContent = '';
+  stage.append(svg);
+  fresh = true;
   $('work').hidden = false;
   $('done').hidden = true;
-  renderDiagram();
   renderList();
-  renderFrames();
-  refresh();
+  update();
 }
 
 function press(key) {
   if (answered) return;
-  if (key === 'del') values[active] = values[active].slice(0, -1);
-  else if (values[active].length < 3) values[active] = String(Number(values[active] + key));
-  refresh();
+  limitHit = false;
+  const value = selected ? selected.value : answerValue;
+  const max = selected ? 2 : 3;
+  let next = value;
+  if (key === 'del') next = value.slice(0, -1);
+  else if (String(Number(value + key)).length <= max) next = String(Number(value + key));
+  if (selected) selected.value = next;
+  else answerValue = next;
+  checkPairs(false);
+  update();
 }
 
 function submit() {
@@ -353,7 +676,7 @@ function submit() {
     round = { round: data.rounds.length + 1, lessonVersion: LESSON_VERSION, startedAt: now, finishedAt: null, items: [] };
     data.rounds.push(round);
   }
-  const answer = Number(values[values.length - 1]);
+  const answer = Number(answerValue);
   const record = {
     timestamp: now,
     itemId: `${PAGE_ID}-${index + 1}`,
@@ -364,8 +687,9 @@ function submit() {
     expected: item.answer,
     answer,
     isCorrect: answer === item.answer,
-    hasModel: hasModel(),
-    ...(hasModel() && { blanks: values.slice(0, -1).map(Number), usedTenFrame: usedFrame }),
+    hasModel: false,
+    usedBond,
+    bonds: bondRecords(),
   };
   round.items.push(record);
   if (round.items.length === ITEMS.length) round.finishedAt = now;
@@ -376,17 +700,23 @@ function submit() {
     section: PAGE_ID,
     attempts: 1,
     ...record,
-    blanks: record.hasModel ? JSON.stringify(record.blanks) : '',
+    bonds: JSON.stringify(record.bonds),
     pageId: PAGE_ID,
     round: round.round,
     roundStartedAt: round.startedAt,
     roundFinishedAt: round.finishedAt,
   });
+  selected = null;
+  checkPairs(false);
   answered = true;
   answeredAt = Date.now();
-  renderList();
-  refresh();
-  $('list').scrollIntoView({ block: 'nearest' });
+  const result = $('below');
+  result.className = 'result';
+  result.textContent = '';
+  result.append(record.isCorrect ? el('span', 'tick', '✓') : el('span', 'said', `ตอบ ${answer}`));
+  items.forEach((it, key) => { if (key.startsWith('x')) it.used = false; });
+  update();
+  stage.scrollIntoView({ block: 'nearest' });
 }
 
 function next() {
@@ -402,7 +732,7 @@ function next() {
   }
   index += 1;
   showItem();
-  document.querySelector('.problem.current').scrollIntoView({ block: 'nearest' });
+  document.querySelector('.current').scrollIntoView({ block: 'nearest' });
 }
 
 function buildKeys() {
@@ -443,6 +773,40 @@ function buildExamples() {
   });
 }
 
+function miniBond(whole, left, right) {
+  const picture = document.createElementNS(SVG, 'svg');
+  picture.setAttribute('viewBox', '0 0 150 120');
+  picture.setAttribute('class', 'mini');
+  picture.setAttribute('role', 'img');
+  picture.setAttribute('aria-label', `${whole} → ${left} และ ${right}`);
+  const add = (name, attributes, content) => {
+    const node = document.createElementNS(SVG, name);
+    Object.entries(attributes).forEach(([k, v]) => node.setAttribute(k, v));
+    if (content !== undefined) node.textContent = content;
+    picture.append(node);
+  };
+  add('line', { x1: 66, y1: 38, x2: 45, y2: 70 });
+  add('line', { x1: 84, y1: 38, x2: 105, y2: 70 });
+  [[75, 24, whole], [35, 90, left], [115, 90, right]].forEach(([x, y, value]) => {
+    add('circle', { cx: x, cy: y, r: 22 });
+    add('text', { x, y }, value);
+  });
+  return picture;
+}
+
+function buildBondHelp() {
+  const block = el('div', 'example');
+  block.append(
+    el('h3', '', 'แผนผังแยกเลข'),
+    el('div', '', 'แตะตัวเลขในโจทย์ แล้วใส่เลข 2 ส่วนที่รวมกันได้เท่าเดิม'),
+    miniBond(43, 40, 3),
+    el('div', '', 'แตะวงที่มีเลข เพื่อแยกต่อ'),
+    miniBond(40, 30, 10),
+    el('div', '', 'จะแยกแบบไหนก็ได้ หรือไม่ใช้ก็ได้'),
+  );
+  $('examples').append(block);
+}
+
 $('openCard').addEventListener('click', () => {
   $('closeCard').textContent = 'ปิด';
   $('overlay').hidden = false;
@@ -463,7 +827,16 @@ document.addEventListener('keydown', (e) => {
 
 buildKeys();
 buildExamples();
+buildBondHelp();
 showItem();
+// the stage is measured in pixels, so lay it out again when its width changes
+let stageWidth = 0;
+new ResizeObserver(() => {
+  if (stage.clientWidth === stageWidth) return;
+  stageWidth = stage.clientWidth;
+  fresh = true;
+  layout();
+}).observe(stage);
 </script>
 </body>
 </html>
