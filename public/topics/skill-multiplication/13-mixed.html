@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สูตรคูณ คละ 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@600;700&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F2F7F3; --panel:#fff; --text:#24302b; --muted:#66746d; --line:#d5ded8; --accent:#FF7A45; --ok:#23796c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --muted:#a3b0aa; --line:#414a46; --ok:#5fc9b8; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Noto Sans Thai',sans-serif; line-height:1.6; }
+  h1, h2 { font-family:'Kodchasan','Noto Sans Thai',sans-serif; margin:0; line-height:1.4; }
+  h1 { font-size:1.2rem; } h2 { font-size:1.15rem; }
+  [hidden] { display:none !important; }
+  .wrap { max-width:900px; margin:0 auto; padding:12px; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  button { font:inherit; color:var(--text); background:var(--panel); border:2px solid var(--line); border-radius:12px; min-height:48px; min-width:48px; padding:4px 14px; cursor:pointer; touch-action:manipulation; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#24160f; font-weight:600; }
+  button:disabled { opacity:.4; cursor:default; }
+  a { color:inherit; display:inline-flex; align-items:center; min-height:48px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; }
+  #work { flex:1; display:flex; flex-direction:column; }
+  .layout { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); align-content:start; width:100%; max-width:520px; margin:0 auto; }
+  @media (min-width:700px) { .layout.open { grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:none; align-items:start; } }
+  .lines { font-size:1.35rem; font-variant-numeric:tabular-nums; }
+  .lines:empty { display:none; }
+  .line { padding:0 8px; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
+  .line .tick { color:var(--ok); font-weight:600; }
+  .line .said { font-size:1rem; color:var(--muted); }
+  .line.given { color:var(--muted); }
+  mark { background:none; color:inherit; font-weight:600; border-bottom:4px solid var(--accent); }
+  .dock { position:sticky; bottom:0; background:var(--bg); padding:8px 0; margin-top:auto; }
+  .question { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 12px; font-size:2rem; font-weight:600; min-height:60px; margin-bottom:6px; font-variant-numeric:tabular-nums; }
+  .blank { display:inline-block; min-width:2.6em; text-align:center; border:3px solid var(--accent); border-radius:10px; background:var(--panel); min-height:56px; line-height:50px; }
+  .question .tick { color:var(--ok); }
+  .question .said { width:100%; text-align:center; font-size:1.1rem; font-weight:400; color:var(--muted); }
+  .keys { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .keys button { font-size:1.35rem; padding:0; }
+  .keys button.primary { font-size:1.1rem; }
+  .wide { display:block; width:100%; max-width:520px; margin:0 auto; font-size:1.1rem; }
+  .hint { margin:8px 0; }
+  .choices { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .choices button[aria-pressed="true"] { border-color:var(--accent); font-weight:600; }
+  .table { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(6,auto); grid-auto-flow:column; gap:0 8px; font-size:1.15rem; white-space:nowrap; font-variant-numeric:tabular-nums; margin-bottom:8px; }
+  .screen { width:100%; max-width:520px; margin:0 auto; text-align:center; padding:20px 12px; }
+  .screen .hint { font-size:1.2rem; margin:16px 0; }
+  .screen .table { text-align:left; font-size:1.35rem; margin:16px 0; }
+  .screen button, .screen a { margin:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>สูตรคูณ คละ 1</h1>
+    <span id="progress"></span>
+    <button id="help" type="button" hidden></button>
+    <a href="index.html">หน้ารวม</a>
+  </header>
+
+  <main id="intro" class="panel screen" hidden>
+    <h2>จุดช่วยจำ</h2>
+    <p class="hint" id="introHint"></p>
+    <button type="button" class="primary wide" id="start">เริ่มทำ</button>
+  </main>
+
+  <main id="work" hidden>
+    <div class="layout" id="layout">
+      <section class="panel lines" id="lines" aria-label="ข้อที่ตอบแล้ว"></section>
+      <section class="panel" id="sheet" aria-label="ตัวช่วย" hidden>
+        <h2 id="sheetTitle"></h2>
+        <p class="hint" id="mixedHint" hidden></p>
+        <div class="choices" id="choices"></div>
+        <p class="hint" id="sheetHint"></p>
+        <div class="table" id="sheetTable"></div>
+        <button type="button" class="wide" id="closeSheet">ปิด</button>
+      </section>
+    </div>
+    <div class="dock">
+      <div class="question" id="question" aria-live="polite"></div>
+      <div class="keys" id="keys"></div>
+      <button type="button" class="primary wide" id="next" hidden></button>
+    </div>
+  </main>
+
+  <main id="recite" class="panel screen" hidden>
+    <h2>ลองอ่านออกเสียงทั้งแม่ 1 รอบ แล้วกดไปต่อ</h2>
+    <div class="table" id="reciteTable"></div>
+    <button type="button" class="primary wide" id="resume">ไปต่อ</button>
+  </main>
+
+  <main id="done" class="panel screen" hidden>
+    <h2>ครบ 30 ข้อแล้ว</h2>
+    <p><button type="button" id="again">ทำอีกรอบ</button> <a href="index.html">หน้ารวม</a></p>
+  </main>
+</div>
+
+<script>
+'use strict';
+const PAGE_NUMBER = 13;
+const HINTS = {
+  "2": "คูณ 2 คือเอาเลขนั้นบวกตัวเอง เช่น 2 × 7 = 7 + 7",
+  "3": "2 เท่า แล้วบวกอีก 1 เท่า เช่น 3 × 7 = 14 + 7",
+  "4": "2 เท่าของแม่ 2 เช่น 4 × 7 = 14 + 14",
+  "5": "คูณเลขคู่ลงท้ายด้วย 0 คูณเลขคี่ลงท้ายด้วย 5",
+  "6": "5 เท่า แล้วบวกอีก 1 เท่า เช่น 6 × 7 = 35 + 7",
+  "7": "5 เท่า บวก 2 เท่า เช่น 7 × 6 = 30 + 12 และจำ 5, 6, 7, 8 ไว้: 56 = 7 × 8",
+  "8": "2 เท่าของแม่ 4 เช่น 8 × 7 = 28 + 28",
+  "9": "10 เท่า ลบออก 1 เท่า เช่น 9 × 7 = 70 − 7 และตั้งแต่ 9 × 2 ถึง 9 × 10 เลขสองหลักของคำตอบบวกกันได้ 9 เช่น 63 → 6 + 3 = 9",
+  "10": "เติม 0 ต่อท้าย เช่น 10 × 7 = 70",
+  "11": "10 เท่า บวก 1 เท่า เช่น 11 × 12 = 120 + 12 และตั้งแต่ 11 × 2 ถึง 11 × 9 ได้เลขซ้ำ เช่น 77",
+  "12": "10 เท่า บวก 2 เท่า เช่น 12 × 7 = 70 + 14"
+};
+const MIXED_HINT = "ถ้าลืม ลองสลับที่ หรือเริ่มจาก 5 เท่าหรือ 10 เท่าที่จำได้";
+// Lesson Spec SKL-MUL-01 table 4, first-round order: [a, b, isMissingFactor, group]
+const ITEM_TABLE = [
+  [4,6,0,0],
+  [12,12,0,0],
+  [2,9,0,0],
+  [7,7,0,0],
+  [4,10,1,0],
+  [8,6,0,0],
+  [5,11,0,1],
+  [7,3,0,1],
+  [8,11,0,1],
+  [12,5,0,1],
+  [7,11,1,1],
+  [4,2,0,1],
+  [5,9,0,2],
+  [6,2,0,2],
+  [3,9,0,2],
+  [12,2,0,2],
+  [6,9,1,2],
+  [8,4,0,2],
+  [9,9,0,3],
+  [6,6,0,3],
+  [10,12,0,3],
+  [11,4,0,3],
+  [7,9,1,3],
+  [6,5,0,3],
+  [4,9,0,4],
+  [11,3,0,4],
+  [4,12,0,4],
+  [8,5,0,4],
+  [11,11,1,4],
+  [10,3,0,4],
+];
+
+const PAGE_ID = 'P' + PAGE_NUMBER;
+const IS_MIXED = PAGE_NUMBER > 12;
+const SEQUENCE_COUNT = IS_MIXED ? 0 : 11;
+const LESSON_ID = 'SKL-MUL-01';
+const LESSON_VERSION = 1;
+// Same Apps Script webhook as the other skill pages
+const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
+const STORAGE_KEY = 'lp:skill-multiply:' + PAGE_ID;
+
+const ITEMS = ITEM_TABLE.map(([a, b, missing, group], i) => ({
+  number: i + 1,
+  a,
+  b,
+  group,
+  type: i < SEQUENCE_COUNT ? 'sequence' : missing ? 'missing' : 'product',
+  expected: missing ? b : a * b,
+  question: missing ? `${a} × □ = ${a * b}` : `${a} × ${b}`,
+}));
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+/* ---------- storage ---------- */
+function loadData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (data && Array.isArray(data.rounds)) return data;
+  } catch (e) { console.warn('storage unavailable', e); }
+  return { topic: 'skill-multiply', page: PAGE_ID, lessonId: LESSON_ID, lessonVersion: LESSON_VERSION, rounds: [] };
+}
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { console.warn('storage unavailable', e); }
+}
+function sendToGoogleSheet(payload) {
+  fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).catch((err) => console.warn('Failed to send data to Google Sheet:', err));
+}
+
+/* ---------- order of a round (Lesson Spec 3.3) ---------- */
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+const pairKey = (item) => `${Math.min(item.a, item.b)}-${Math.max(item.a, item.b)}`;
+
+// Round 1 keeps the spec order. Later rounds shuffle inside each group (never the 1–11 sequence),
+// with no identical pair on the two sides of a group boundary.
+function makeOrder(roundNumber) {
+  const original = ITEMS.map((item) => item.number);
+  if (roundNumber === 1) return original;
+  const groups = [...new Set(ITEMS.map((item) => item.group))].map((g) => ITEMS.filter((item) => item.group === g));
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const order = groups.flatMap((group) => (group[0].type === 'sequence' ? group : shuffle([...group])));
+    const clash = order.some((item, i) => i > 0 && item.group !== order[i - 1].group && pairKey(item) === pairKey(order[i - 1]));
+    if (!clash) return order.map((item) => item.number);
+  }
+  return original;
+}
+
+const data = loadData();
+let round;
+function openRound() {
+  const last = data.rounds[data.rounds.length - 1];
+  if (last && last.lessonVersion === LESSON_VERSION && last.items.length < ITEMS.length) {
+    round = last;
+    return;
+  }
+  const number = data.rounds.length + 1;
+  round = { round: number, lessonVersion: LESSON_VERSION, startedAt: null, finishedAt: null, order: makeOrder(number), items: [] };
+  data.rounds.push(round);
+  saveData();
+}
+
+/* ---------- state ---------- */
+let value = '';
+let answered = false;
+let changedAt = 0;
+let sheetTable = IS_MIXED ? 2 : PAGE_NUMBER;
+
+const position = () => round.items.length + (answered ? 0 : 1); // 1..30 as the child sees it
+const itemAt = (pos) => ITEMS[round.order[pos - 1] - 1];
+const isSequence = () => itemAt(position()).type === 'sequence';
+// guard against the second tap of a double tap landing on the next screen's button
+const tooSoon = () => Date.now() - changedAt < 500;
+
+function show(id) {
+  ['intro', 'work', 'recite', 'done'].forEach((name) => { $(name).hidden = name !== id; });
+  $('help').hidden = id !== 'work';
+  $('progress').hidden = id !== 'work';
+  changedAt = Date.now();
+}
+
+/* ---------- sentences ---------- */
+// "7 × 8 = 56"; for a missing-factor item the factor that was missing is marked
+function sentence(item) {
+  const span = el('span');
+  if (item.type === 'missing') span.append(`${item.a} × `, el('mark', '', item.b), ` = ${item.a * item.b}`);
+  else span.textContent = `${item.a} × ${item.b} = ${item.a * item.b}`;
+  return span;
+}
+
+function fillTable(box, n) {
+  box.textContent = '';
+  for (let i = 1; i <= 12; i++) box.append(el('span', '', `${n} × ${i} = ${n * i}`));
+}
+
+/* ---------- help: tip card (items 1–11) or full table ---------- */
+function markOpened() {
+  if (answered || round.openedAt === position()) return;
+  round.openedAt = position();
+  saveData();
+}
+
+function renderSheet() {
+  const sequence = isSequence();
+  $('sheetTitle').textContent = sequence ? 'จุดช่วยจำ' : `ตารางแม่ ${sheetTable}`;
+  $('mixedHint').hidden = !IS_MIXED;
+  $('mixedHint').textContent = IS_MIXED ? MIXED_HINT : '';
+  $('sheetHint').textContent = HINTS[sequence ? PAGE_NUMBER : sheetTable];
+  $('sheetTable').hidden = sequence;
+  $('choices').hidden = sequence || PAGE_NUMBER === 2;
+  $('choices').textContent = '';
+  if (sequence) return;
+  fillTable($('sheetTable'), sheetTable);
+  for (let n = 2; n <= Math.min(PAGE_NUMBER, 12); n++) {
+    const button = el('button', '', n);
+    button.type = 'button';
+    button.setAttribute('aria-label', 'แม่ ' + n);
+    button.setAttribute('aria-pressed', String(n === sheetTable));
+    button.addEventListener('click', () => { sheetTable = n; markOpened(); renderSheet(); });
+    $('choices').append(button);
+  }
+}
+
+function setSheet(open) {
+  $('sheet').hidden = !open;
+  $('layout').classList.toggle('open', open);
+}
+
+/* ---------- rendering ---------- */
+function renderLines() {
+  const box = $('lines');
+  box.textContent = '';
+  const current = position();
+  const group = itemAt(current).group;
+  if (itemAt(current).type === 'sequence') box.append(el('div', 'line given', `${PAGE_NUMBER} × 1 = ${PAGE_NUMBER}`));
+  for (let pos = 1; pos < current; pos++) {
+    const item = itemAt(pos);
+    if (item.group !== group) continue;
+    const record = round.items[pos - 1];
+    const line = el('div', 'line');
+    line.append(sentence(item));
+    if (record.isCorrect) line.append(el('span', 'tick', '✓'));
+    else if (item.type !== 'sequence') line.append(el('span', 'said', `ตอบ ${record.answer}`));
+    box.append(line);
+  }
+}
+
+function renderQuestion() {
+  const box = $('question');
+  box.textContent = '';
+  const item = itemAt(position());
+  if (answered) {
+    const record = round.items[round.items.length - 1];
+    if (!record.isCorrect) box.append(el('span', 'said', `ตอบ ${record.answer}`));
+    box.append(sentence(item));
+    if (record.isCorrect) box.append(el('span', 'tick', '✓'));
+    return;
+  }
+  const blank = el('span', 'blank', value);
+  blank.setAttribute('aria-label', 'ช่องคำตอบ');
+  if (item.type === 'missing') box.append(`${item.a} × `, blank, ` = ${item.a * item.b}`);
+  else box.append(`${item.a} × ${item.b} = `, blank);
+}
+
+function refresh() {
+  const current = position();
+  renderQuestion();
+  $('progress').textContent = `ข้อ ${current} จาก ${ITEMS.length}`;
+  $('help').textContent = isSequence() ? 'จุดช่วยจำ' : 'ดูตาราง';
+  $('submit').disabled = value === '';
+  $('keys').hidden = answered;
+  $('next').hidden = !answered;
+  if (answered) {
+    const last = current === ITEMS.length;
+    $('next').textContent = last || itemAt(current + 1).group !== itemAt(current).group ? 'ไปต่อ' : 'ต่อไป';
+  }
+}
+
+function showItem() {
+  value = '';
+  answered = false;
+  // a table left open stays open, and counts for this item too
+  if (!$('sheet').hidden) markOpened();
+  show('work');
+  renderLines();
+  refresh();
+  if (!$('sheet').hidden) renderSheet();
+  window.scrollTo(0, 0);
+}
+
+function showRecite() {
+  setSheet(false);
+  fillTable($('reciteTable'), PAGE_NUMBER);
+  show('recite');
+  window.scrollTo(0, 0);
+}
+
+// Where to continue: tip card, read-aloud screen or the next unanswered item
+function enter() {
+  answered = false;
+  openRound();
+  const done = round.items.length;
+  if (done === 0) {
+    setSheet(false);
+    $('introHint').textContent = IS_MIXED ? MIXED_HINT : HINTS[PAGE_NUMBER];
+    show('intro');
+  } else if (done === SEQUENCE_COUNT && !round.recited) showRecite();
+  else showItem();
+}
+
+/* ---------- actions ---------- */
+function press(key) {
+  if (answered) return;
+  if (key === 'del') value = value.slice(0, -1);
+  else if (value.length < 3) value = String(Number(value + key));
+  refresh();
+}
+
+function submit() {
+  if (answered || value === '') return;
+  const item = itemAt(position());
+  const now = new Date().toISOString();
+  const answer = Number(value);
+  const record = {
+    timestamp: now,
+    itemId: `${PAGE_ID}-${item.number}`,
+    a: item.a,
+    operator: '×',
+    b: item.b,
+    question: item.question,
+    expected: item.expected,
+    answer,
+    isCorrect: answer === item.expected,
+    itemType: item.type,
+    position: position(),
+    openedTable: round.openedAt === position(),
+  };
+  if (!round.startedAt) round.startedAt = now;
+  round.items.push(record);
+  if (round.items.length === ITEMS.length) round.finishedAt = now;
+  answered = true;
+  changedAt = Date.now();
+  saveData();
+  sendToGoogleSheet({
+    lessonId: LESSON_ID,
+    lessonVersion: LESSON_VERSION,
+    section: PAGE_ID,
+    attempts: 1,
+    ...record,
+    pageId: PAGE_ID,
+    round: round.round,
+    roundStartedAt: round.startedAt,
+    roundFinishedAt: round.finishedAt,
+  });
+  refresh();
+}
+
+function next() {
+  if (!answered || tooSoon()) return;
+  const done = round.items.length;
+  answered = false;
+  if (done === ITEMS.length) {
+    setSheet(false);
+    show('done');
+    window.scrollTo(0, 0);
+    return;
+  }
+  // the tip card does not turn into the table by itself
+  if (done === SEQUENCE_COUNT) showRecite();
+  else showItem();
+}
+
+function start() {
+  if (tooSoon()) return;
+  showItem();
+}
+
+function resume() {
+  if (tooSoon()) return;
+  round.recited = true;
+  saveData();
+  showItem();
+}
+
+function buildKeys() {
+  ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', 'ok'].forEach((key) => {
+    const button = el('button', '', key === 'del' ? '⌫' : key === 'ok' ? 'ตอบ' : key);
+    button.type = 'button';
+    if (key === 'ok') {
+      button.id = 'submit';
+      button.className = 'primary';
+      button.addEventListener('click', submit);
+    } else {
+      if (key === 'del') button.setAttribute('aria-label', 'ลบตัวเลข');
+      button.addEventListener('click', () => press(key));
+    }
+    $('keys').append(button);
+  });
+}
+
+$('help').addEventListener('click', () => {
+  if (!$('sheet').hidden) { setSheet(false); return; }
+  markOpened();
+  setSheet(true);
+  renderSheet();
+  $('sheet').scrollIntoView({ block: 'start' });
+});
+$('closeSheet').addEventListener('click', () => setSheet(false));
+$('start').addEventListener('click', start);
+$('resume').addEventListener('click', resume);
+$('next').addEventListener('click', next);
+$('again').addEventListener('click', () => { if (!tooSoon()) { enter(); window.scrollTo(0, 0); } });
+document.addEventListener('keydown', (e) => {
+  if ($('work').hidden) return;
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (answered) next(); else submit();
+  }
+});
+
+buildKeys();
+enter();
+</script>
+</body>
+</html>
