@@ -8,6 +8,8 @@
 
 ## สถานะตอนนี้
 
+**รอผู้ประสานงานตรวจและพ่ออนุมัติ merge (ยังไม่ขึ้นเว็บ):** หน้าแรกเมนูรวม + ลบ DX-ADD/parent/dev manipulatives (2026-12-23, branch `feature/home-menu-cleanup`)
+
 **เพิ่งเสร็จ:** ADD-05 "แยกสิบ แยกหน่วย" (2026-10-05)
 - ✅ Learning Designer เขียน Lesson Spec ครบ (90 ข้อ, ชุด 1-9, ตรวจเฉลยแล้ว)
 - ✅ Builder สร้าง HTML complete (Canvas 2D วาด แท่ง+เม็ด, Anime.js จาก CDN, 90 ข้อ ทั้ง 9 ชุด, set navigation)

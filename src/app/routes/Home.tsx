@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { strings } from '@/app/strings';
 import { UpdateBanner } from '@/app/UpdateBanner';
 import { useProgress } from '@/app/ProgressProvider';
-import { diagnostics } from '@/content/registry';
 import { Button } from '@/ui/Button';
 import styles from '@/app/routes/Home.module.css';
 
@@ -43,24 +41,27 @@ export function Home() {
     );
   }
 
-  const activities = Object.values(diagnostics);
-
   return (
     <div>
       <h1>{strings.home.greeting(currentLearner.nickname)}</h1>
-      {activities.length === 0 ? (
-        <p>{strings.home.noActivity}</p>
-      ) : (
-        <ul className={styles.activityList}>
-          {activities.map((dx) => (
-            <li key={dx.id}>
-              <Link className={styles.activityCard} to={`/play/${dx.id}`}>
-                {dx.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {strings.menu.map((group) => (
+        <section key={group.id} aria-labelledby={`menu-${group.id}`}>
+          <h2 id={`menu-${group.id}`}>{group.title}</h2>
+          <ul className={styles.activityList}>
+            {group.topics.map((topic) => (
+              <li key={topic.folder}>
+                {/* หน้าบทเรียนเป็นไฟล์ static ใน public/topics จึงใช้ <a> ธรรมดา ไม่ผ่าน router */}
+                <a
+                  className={styles.activityCard}
+                  href={`${import.meta.env.BASE_URL}topics/${topic.folder}/index.html`}
+                >
+                  {topic.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <UpdateBanner />
     </div>
   );
