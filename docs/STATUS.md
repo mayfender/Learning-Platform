@@ -8,7 +8,7 @@
 
 ## สถานะตอนนี้
 
-**รอพ่อดูผลและอนุมัติ (ยังไม่ push ไม่ขึ้นเว็บ):** ย้ายโจทย์และเฉลย 210 ข้อของ `skill-add-subtract` ไปเป็น JSON แก้มือได้ที่ `public/topics/skill-add-subtract/problems/` (branch `feature/skill-add-subtract-json`) รูปแบบดูที่ `problems/README.md` การทำงานของหน้าเหมือนเดิม และเพิ่ม JSON ใน PWA precache (`vite.config.ts`)
+**รอพ่อดูผลและอนุมัติ (ยังไม่ push ไม่ขึ้นเว็บ):** แยกโจทย์และเฉลย 210 ข้อของ `skill-add-subtract` ออกจากโค้ดเป็นบล็อก JSON `<script type="application/json" id="problems">` ที่ส่วนบนของ HTML แต่ละหน้า แก้มือได้ รูปแบบอธิบายในคอมเมนต์เหนือบล็อก เปิดไฟล์ตรงๆ ได้ การทำงานของหน้าเหมือนเดิม (branch `feature/skill-add-subtract-json`)
 
 **รอผู้ประสานงานตรวจและพ่ออนุมัติ merge (ยังไม่ขึ้นเว็บ):** หน้าแรกเมนูรวม + ลบ DX-ADD/parent/dev manipulatives (2026-12-23, branch `feature/home-menu-cleanup`)
 

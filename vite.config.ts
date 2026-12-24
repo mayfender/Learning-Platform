@@ -46,10 +46,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: [
-          '**/*.{js,css,html,svg,png,ico,woff2,webmanifest}',
-          'topics/**/problems/*.json',
-        ],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
         cleanupOutdatedCaches: true,
       },
       devOptions: { enabled: false },

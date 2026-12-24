@@ -4,6 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ชุดเลขบวกลบ หน้า 1</title>
+<!--
+  โจทย์และเฉลยของหน้านี้ แก้ได้ในบล็อก id="problems" ข้างล่าง (รูปแบบ JSON)
+  - groups: โจทย์แบ่งเป็นกลุ่ม หน้าจอแสดงทีละกลุ่ม เรียงตามลำดับในบล็อก
+  - id: ป้ายไว้อ่าน (หน้า-ลำดับข้อ) ผลที่บันทึกนับเลขข้อจากลำดับในบล็อก ไม่ได้อ่านจาก id
+  - a, b: ตัวเลขในโจทย์    op: "+" หรือ "-"    answer: เฉลย
+  ก่อนบันทึก
+  - หน้านี้ไม่ได้ตรวจเฉลยให้ ตรวจ answer ให้ตรงกับ a op b เอง
+  - ระวังจุลภาค: ขาดหรือเกินท้ายรายการ หน้าจะไม่แสดงโจทย์
+  - เมื่อแก้โจทย์ ให้เพิ่มเลข LESSON_VERSION ในสคริปต์ด้านล่าง
+  - ถ้าจำนวนข้อไม่ใช่ 30 ให้แก้ข้อความ "ครบ 30 ข้อแล้ว" ด้วย
+-->
+<script type="application/json" id="problems">
+{
+  "page": "P1",
+  "groups": [
+    [
+      { "id": "P1-1", "a": 9, "op": "+", "b": 4, "answer": 13 },
+      { "id": "P1-2", "a": 13, "op": "-", "b": 9, "answer": 4 },
+      { "id": "P1-3", "a": 29, "op": "+", "b": 4, "answer": 33 },
+      { "id": "P1-4", "a": 33, "op": "-", "b": 9, "answer": 24 },
+      { "id": "P1-5", "a": 53, "op": "-", "b": 4, "answer": 49 }
+    ],
+    [
+      { "id": "P1-6", "a": 7, "op": "+", "b": 6, "answer": 13 },
+      { "id": "P1-7", "a": 13, "op": "-", "b": 7, "answer": 6 },
+      { "id": "P1-8", "a": 47, "op": "+", "b": 6, "answer": 53 },
+      { "id": "P1-9", "a": 43, "op": "-", "b": 7, "answer": 36 },
+      { "id": "P1-10", "a": 83, "op": "-", "b": 6, "answer": 77 }
+    ],
+    [
+      { "id": "P1-11", "a": 15, "op": "-", "b": 9, "answer": 6 },
+      { "id": "P1-12", "a": 6, "op": "+", "b": 9, "answer": 15 },
+      { "id": "P1-13", "a": 25, "op": "-", "b": 9, "answer": 16 },
+      { "id": "P1-14", "a": 36, "op": "+", "b": 9, "answer": 45 },
+      { "id": "P1-15", "a": 65, "op": "-", "b": 6, "answer": 59 }
+    ],
+    [
+      { "id": "P1-16", "a": 8, "op": "+", "b": 7, "answer": 15 },
+      { "id": "P1-17", "a": 15, "op": "-", "b": 8, "answer": 7 },
+      { "id": "P1-18", "a": 38, "op": "+", "b": 7, "answer": 45 },
+      { "id": "P1-19", "a": 55, "op": "-", "b": 8, "answer": 47 },
+      { "id": "P1-20", "a": 27, "op": "+", "b": 8, "answer": 35 }
+    ],
+    [
+      { "id": "P1-21", "a": 11, "op": "-", "b": 3, "answer": 8 },
+      { "id": "P1-22", "a": 8, "op": "+", "b": 3, "answer": 11 },
+      { "id": "P1-23", "a": 31, "op": "-", "b": 3, "answer": 28 },
+      { "id": "P1-24", "a": 58, "op": "+", "b": 3, "answer": 61 },
+      { "id": "P1-25", "a": 41, "op": "-", "b": 8, "answer": 33 }
+    ],
+    [
+      { "id": "P1-26", "a": 30, "op": "-", "b": 8, "answer": 22 },
+      { "id": "P1-27", "a": 46, "op": "+", "b": 4, "answer": 50 },
+      { "id": "P1-28", "a": 72, "op": "-", "b": 5, "answer": 67 },
+      { "id": "P1-29", "a": 19, "op": "+", "b": 2, "answer": 21 },
+      { "id": "P1-30", "a": 64, "op": "-", "b": 6, "answer": 58 }
+    ]
+  ]
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@600;700&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#F2F7F3; --panel:#fff; --text:#24302b; --muted:#66746d; --line:#d5ded8; --accent:#FF7A45; --ok:#23796c; --note:#8a5a00; --part:#2f6fd0; --take:#8a4fc4; }
@@ -87,9 +147,7 @@
     <button id="openCard" type="button">ดูการ์ดตัวอย่าง</button>
   </header>
 
-  <p class="panel hint" id="loadError" role="alert" hidden>เปิดโจทย์ไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง</p>
-
-  <main id="work" hidden>
+  <main id="work">
     <section class="panel" id="list" aria-label="โจทย์"></section>
     <div class="dock">
       <div id="notice" aria-live="polite"></div>
@@ -99,7 +157,7 @@
   </main>
 
   <main id="done" class="panel done" hidden>
-    <h2 id="doneTitle"></h2>
+    <h2>ครบ 30 ข้อแล้ว</h2>
     <p><button type="button" id="again">ทำอีกรอบ</button> <a href="index.html">หน้ารวม</a></p>
   </main>
 </div>
@@ -116,15 +174,15 @@
 'use strict';
 const PAGE_ID = 'P1';
 const EXAMPLE_KEYS = ["8+5","38+5","13-8","43-8"];
-// Items from Lesson Spec SKL-AS-01 table 5, editable in problems/ (format: problems/README.md)
-const PROBLEMS_URL = 'problems/' + PAGE_ID.toLowerCase() + '.json';
+// Items from Lesson Spec SKL-AS-01 table 5, kept in the #problems block at the top of this file
+const GROUPS = JSON.parse(document.getElementById('problems').textContent).groups;
 
 const LESSON_ID = 'SKL-AS-01';
 const LESSON_VERSION = 3;
 // Same Apps Script webhook as ADD-05
 const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
 const STORAGE_KEY = 'lp:skill-add-subtract:' + PAGE_ID;
-let ITEMS = []; // filled by loadProblems()
+const ITEMS = GROUPS.flatMap((group, g) => group.map(({ a, op, b, answer }) => ({ a, op, b, answer, group: g })));
 
 const EXAMPLES = {
   '8+5': { title: '8 + 5', steps: [['ครบ 10', '8 + 2 = 10'], ['เหลือ', '5 ใช้ไป 2 เหลือ 3'], ['รวม', '10 + 3 = 13']] },
@@ -173,35 +231,9 @@ function sendToGoogleSheet(payload) {
 
 const data = loadData();
 data.lessonVersion = LESSON_VERSION;
-let round = null;
-let index = 0;
-
-/* ---------- problems ---------- */
-/* A typo in a hand edited file must not reach the child as a wrong answer key. */
-function toItems(file) {
-  const items = file.groups.flatMap((group, g) => group.map(({ id, a, op, b, answer }) => {
-    const whole = [a, b, answer].every((n) => Number.isInteger(n) && n >= 0);
-    if (!whole || (op !== '+' && op !== '-') || (op === '+' ? a + b : a - b) !== answer) throw new Error(`check item ${id}: ${a} ${op} ${b} = ${answer}`);
-    return { a, op, b, answer, group: g };
-  }));
-  if (!items.length) throw new Error('no items');
-  return items;
-}
-
-async function loadProblems() {
-  const response = await fetch(PROBLEMS_URL, { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`${PROBLEMS_URL}: HTTP ${response.status}`);
-  return toItems(await response.json());
-}
-
-function start(items) {
-  ITEMS = items;
-  round = data.rounds[data.rounds.length - 1];
-  if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
-  index = round ? round.items.length : 0;
-  $('doneTitle').textContent = `ครบ ${ITEMS.length} ข้อแล้ว`;
-  showItem();
-}
+let round = data.rounds[data.rounds.length - 1];
+if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
+let index = round ? round.items.length : 0;
 
 /* ---------- number bonds (Lesson Spec SKL-AS-02) ---------- */
 const MAX_SPLITS = 4; // per number in the question
@@ -848,6 +880,7 @@ document.addEventListener('keydown', (e) => {
 buildKeys();
 buildExamples();
 buildBondHelp();
+showItem();
 // the stage is measured in pixels, so lay it out again when its width changes
 let stageWidth = 0;
 new ResizeObserver(() => {
@@ -856,11 +889,6 @@ new ResizeObserver(() => {
   fresh = true;
   layout();
 }).observe(stage);
-loadProblems().then(start).catch((err) => {
-  console.error('cannot load problems:', err);
-  $('overlay').hidden = true;
-  $('loadError').hidden = false;
-});
 </script>
 </body>
 </html>
