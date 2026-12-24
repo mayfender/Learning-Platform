@@ -13,7 +13,7 @@
   - หน้านี้ตรวจตอนเปิดว่า answer ตรงกับ a op b ข้อที่ไม่ตรงจะไม่รับคำตอบ (ดูรายละเอียดใน console)
   - ระวังจุลภาค: ขาดหรือเกินท้ายรายการ หน้าจะไม่แสดงโจทย์
   - เมื่อแก้โจทย์ ให้เพิ่มเลข LESSON_VERSION ในสคริปต์ด้านล่าง
-  - ถ้าจำนวนข้อไม่ใช่ 30 ให้แก้ข้อความ "ครบ 30 ข้อแล้ว" ด้วย
+  - จอสรุปนับจำนวนข้อจากบล็อกนี้เอง
 -->
 <script type="application/json" id="problems">
 {
@@ -129,8 +129,19 @@
   .judge .no { color:var(--note); }
   .card-actions { position:sticky; bottom:0; background:var(--panel); padding-top:10px; }
   .card-actions button { width:100%; }
-  .done { text-align:center; padding:32px 12px; }
-  .done button { margin:8px; }
+  .done { text-align:center; padding:24px 12px 0; }
+  .done p { margin:6px 0; }
+  .score { font-size:1.25rem; font-weight:600; }
+  .wrongList { display:grid; gap:8px; max-width:520px; margin:12px auto; }
+  .wrongList > * { width:100%; min-height:48px; padding:6px 12px; border:2px solid var(--line); border-radius:12px; font-size:1.2rem; text-align:center; font-variant-numeric:tabular-nums; }
+  .wrongList .fixed { border-style:dashed; color:var(--ok); }
+  .actions { position:sticky; bottom:0; background:var(--panel); border-radius:0 0 16px 16px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; padding:10px 0; }
+  .actions .primary { flex-basis:100%; max-width:520px; }
+  .actions a { display:inline-flex; align-items:center; min-height:48px; padding:0 14px; }
+  .retryHead { text-align:center; }
+  .last { text-align:center; color:var(--muted); margin:4px 0 0; }
+  .retryBar { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:520px; margin:6px auto 0; }
+  .retryBar button { flex:1 1 0; min-width:104px; padding:4px 8px; }
   .mini { display:block; width:150px; max-width:100%; margin:4px auto; }
   .mini line { stroke:var(--ok); stroke-width:3; }
   .mini circle { fill:none; stroke:var(--part); stroke-width:3; }
@@ -153,12 +164,20 @@
       <div id="notice" aria-live="polite"></div>
       <div class="keys" id="keys"></div>
       <button type="button" class="primary next" id="next" hidden>ข้อถัดไป</button>
+      <div class="retryBar" id="retryBar" hidden></div>
     </div>
   </main>
 
   <main id="done" class="panel done" hidden>
-    <h2>ครบ 30 ข้อแล้ว</h2>
-    <p><button type="button" id="again">ทำอีกรอบ</button> <a href="index.html">หน้ารวม</a></p>
+    <h2 id="doneTitle"></h2>
+    <p class="score" id="score"></p>
+    <p id="fixedCount"></p>
+    <div class="wrongList" id="wrongList"></div>
+    <div class="actions">
+      <button type="button" class="primary" id="fix">แก้ข้อที่ผิด</button>
+      <button type="button" id="again">ทำอีกรอบ</button>
+      <a href="index.html">หน้ารวม</a>
+    </div>
   </main>
 </div>
 
@@ -259,10 +278,26 @@ if (round && round.lessonVersion !== LESSON_VERSION) round = null;
 const recordIndex = (record) => Number(record.itemId.split('-')[1]) - 1;
 let index = round && round.items.length ? recordIndex(round.items[round.items.length - 1]) + 1 : 0;
 const hasAnswerableFrom = (start) => ITEMS.slice(start).some((item) => !item.bad);
-if (round && !hasAnswerableFrom(index)) {
-  round = null;
-  index = 0;
-}
+// a finished round stays loaded: the page opens on its recap (REVIEW-01)
+const roundIsOver = Boolean(round) && !hasAnswerableFrom(index);
+
+/* ---------- recap and retry (REVIEW-01) ---------- */
+// Retries live in round.retries, apart from round.items, whose length and order show how far the child got.
+const RETRY_HINT = 'ลองแตะตัวเลขแยกเป็น 2 ส่วน หรือเปิดการ์ดตัวอย่างดูวิธี';
+const KEPT_TEXT = 'ข้อนี้ยังอยู่ในรายการ กลับมาทำเองอีกทีได้';
+let retry = null;   // null = first pass, else { queue, pos, state: 'input' | 'right' | 'wrong' | 'shown' }
+let screenAt = 0;   // when the buttons on screen last changed
+
+const retriesOf = (record) => (round.retries || []).filter((r) => r.itemId === record.itemId);
+const isFixed = (record) => retriesOf(record).some((r) => r.isCorrect);
+const lastAnswer = (record) => retriesOf(record).reduce((answer, r) => r.answer, record.answer);
+// items with a wrong answer in the #problems block are not counted
+const countedRecords = () => round.items.filter((record) => ITEMS[recordIndex(record)] && !ITEMS[recordIndex(record)].bad);
+const firstWrong = () => countedRecords().filter((record) => !record.isCorrect).sort((x, y) => recordIndex(x) - recordIndex(y));
+const stillWrong = () => firstWrong().filter((record) => !isFixed(record));
+const recordOf = (i) => round.items.find((record) => recordIndex(record) === i);
+// ignore the second tap of a double tap when the buttons have just changed
+const tooSoon = () => Date.now() - screenAt < 500;
 
 /* ---------- number bonds (Lesson Spec SKL-AS-02) ---------- */
 const MAX_SPLITS = 4; // per number in the question
@@ -574,7 +609,9 @@ function layout() {
     button.setAttribute('aria-label', 'ช่องคำตอบ');
     return button;
   }, bx + 112, ROW_Y).node;
-  showValue(answer, answered ? String(item.answer) : answerValue);
+  // while retrying, the right answer appears only once it was typed or asked for
+  const hideAnswer = retry && retry.state === 'wrong';
+  showValue(answer, answered && !hideAnswer ? String(item.answer) : answerValue);
   answer.disabled = answered;
   answer.classList.toggle('active', !answered && selected === null);
 
@@ -685,14 +722,28 @@ function update() {
   renderNotice();
   $('submit').disabled = answerValue === '';
   $('keys').hidden = answered;
-  $('next').hidden = !answered;
-  $('progress').textContent = `ข้อ ${index + 1} จาก ${ITEMS.length}`;
+  $('next').hidden = Boolean(retry) || !answered;
+  $('progress').textContent = retry ? '' : `ข้อ ${index + 1} จาก ${ITEMS.length}`;
+  renderRetryBar();
   reveal(layout());
 }
 
 function renderList() {
   const box = $('list');
   box.textContent = '';
+  if (retry) {
+    // one item only: no other line or answer is on screen
+    const current = el('div', 'current');
+    const below = el('div', 'hint', HINT_TEXT);
+    below.id = 'below';
+    const head = el('h2', 'retryHead');
+    head.id = 'retryHead';
+    const last = el('p', 'last');
+    last.id = 'last';
+    current.append(last, stage, below);
+    box.append(head, current);
+    return;
+  }
   ITEMS.forEach((item, i) => {
     if (item.group !== ITEMS[index].group) return;
     const done = !item.bad && round && round.items.find((record) => recordIndex(record) === i);
@@ -720,6 +771,14 @@ function renderList() {
   });
 }
 
+function showRetryTexts() {
+  $('retryHead').textContent = `แก้ข้อที่ผิด · ยังเหลือ ${stillWrong().length} ข้อ`;
+}
+
+function showLastAnswer() {
+  $('last').textContent = `ครั้งก่อนตอบ ${lastAnswer(recordOf(index))}`;
+}
+
 function showItem() {
   const item = ITEMS[index];
   answered = false;
@@ -742,6 +801,11 @@ function showItem() {
     answeredAt = Date.now();
   }
   renderList();
+  if (retry) {
+    showRetryTexts();
+    showLastAnswer();
+  }
+  screenAt = Date.now();
   update();
 }
 
@@ -761,6 +825,10 @@ function press(key) {
 
 function submit() {
   if (answered || $('submit').disabled) return;
+  if (retry) {
+    submitRetry();
+    return;
+  }
   const item = ITEMS[index];
   const now = new Date().toISOString();
   if (!round) {
@@ -814,16 +882,177 @@ function next() {
   // ignore the second tap of a double tap on the submit button
   if (!answered || Date.now() - answeredAt < 500) return;
   if (index === ITEMS.length - 1) {
-    $('work').hidden = true;
-    $('done').hidden = false;
     answered = false;
-    round = null;
-    window.scrollTo(0, 0);
+    showSummary();
     return;
   }
   index += 1;
   showItem();
   document.querySelector('.current').scrollIntoView({ block: 'nearest' });
+}
+
+/* ---------- recap screen ---------- */
+function showSummary() {
+  retry = null;
+  if (!round) {
+    index = 0;
+    showItem();
+    return;
+  }
+  const total = countedRecords().length;
+  const wrong = stillWrong().length;
+  const fixed = firstWrong().length - wrong;
+  $('doneTitle').textContent = `ครบ ${total} ข้อแล้ว`;
+  $('score').textContent = wrong
+    ? `ถูก ${total - wrong} ข้อ · ผิด ${wrong} ข้อ`
+    : fixed ? `ถูกครบทั้ง ${total} ข้อแล้ว หนูกลับไปแก้จนครบ` : `ถูกครบทั้ง ${total} ข้อ`;
+  $('fixedCount').textContent = `แก้ถูกแล้ว ${fixed} ข้อ`;
+  $('fixedCount').hidden = !fixed;
+  $('fix').hidden = !wrong;
+  const list = $('wrongList');
+  list.textContent = '';
+  firstWrong().forEach((record) => {
+    const i = recordIndex(record);
+    const item = ITEMS[i];
+    if (isFixed(record)) {
+      list.append(el('div', 'fixed', `${text(item)} = ${item.answer} ✓ แก้ถูกแล้ว`));
+      return;
+    }
+    const line = makeButton('', () => { if (!tooSoon()) startRetry(i); });
+    line.textContent = `${text(item)} · ตอบ ${lastAnswer(record)}`;
+    list.append(line);
+  });
+  $('progress').textContent = '';
+  $('work').hidden = true;
+  $('done').hidden = false;
+  screenAt = Date.now();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- retry screen ---------- */
+/* Every item still wrong, once, in the order first seen, starting at `from`. */
+function startRetry(from) {
+  const queue = stillWrong().map(recordIndex);
+  if (!queue.length) return;
+  const start = Math.max(0, queue.indexOf(from));
+  retry = { queue: queue.slice(start).concat(queue.slice(0, start)), pos: 0, state: 'input' };
+  showRetryItem();
+}
+
+function showRetryItem() {
+  index = retry.queue[retry.pos];
+  retry.state = 'input';
+  showItem();
+  window.scrollTo(0, 0);
+}
+
+function retryForward() {
+  if (retry.pos === retry.queue.length - 1) {
+    showSummary();
+    return;
+  }
+  retry.pos += 1;
+  showRetryItem();
+}
+
+function setResult(...nodes) {
+  const result = $('below');
+  result.className = 'result';
+  result.textContent = '';
+  result.append(...nodes);
+}
+
+function submitRetry() {
+  const item = ITEMS[index];
+  const first = recordOf(index);
+  const answer = Number(answerValue);
+  const attempt = {
+    timestamp: new Date().toISOString(),
+    itemId: first.itemId,
+    answer,
+    isCorrect: answer === item.answer,
+    attempts: retriesOf(first).length + 2,
+    sawAnswer: (round.sawAnswer || []).includes(first.itemId),
+    usedBond,
+    bonds: bondRecords(),
+  };
+  if (!round.retries) round.retries = [];
+  round.retries.push(attempt);
+  saveData();
+  // same columns as the first row of this item, plus isRetry and sawAnswer
+  sendToGoogleSheet({
+    lessonId: LESSON_ID,
+    lessonVersion: LESSON_VERSION,
+    section: PAGE_ID,
+    ...first,
+    ...attempt,
+    bonds: JSON.stringify(attempt.bonds),
+    pageId: PAGE_ID,
+    round: round.round,
+    roundStartedAt: round.startedAt,
+    roundFinishedAt: first.timestamp === round.finishedAt ? round.finishedAt : null,
+    isRetry: true,
+  });
+  selected = null;
+  checkPairs(false);
+  answered = true;
+  answeredAt = screenAt = Date.now();
+  retry.state = attempt.isCorrect ? 'right' : 'wrong';
+  if (attempt.isCorrect) {
+    setResult(el('div', 'tick', '✓ ถูกแล้ว'), el('div', '', `${text(item)} = ${item.answer}`));
+  } else {
+    setResult(el('div', 'said', `ตอบ ${answer} ยังไม่ถูก`), el('div', '', RETRY_HINT));
+  }
+  showRetryTexts();
+  update();
+  stage.scrollIntoView({ block: 'nearest' });
+}
+
+/* The circles the child made stay; only the answer box is emptied. */
+function tryAgain() {
+  answered = false;
+  answerValue = '';
+  selected = null;
+  limitHit = false;
+  retry.state = 'input';
+  $('below').className = 'hint';
+  $('below').textContent = HINT_TEXT;
+  showLastAnswer();
+  screenAt = Date.now();
+  update();
+}
+
+function showAnswer() {
+  const item = ITEMS[index];
+  const { itemId } = recordOf(index);
+  if (!round.sawAnswer) round.sawAnswer = [];
+  if (!round.sawAnswer.includes(itemId)) round.sawAnswer.push(itemId);
+  saveData();
+  retry.state = 'shown';
+  setResult(el('div', '', `${text(item)} = ${item.answer}`), el('div', 'said', KEPT_TEXT));
+  screenAt = Date.now();
+  update();
+  stage.scrollIntoView({ block: 'nearest' });
+}
+
+function renderRetryBar() {
+  const bar = $('retryBar');
+  bar.hidden = !retry;
+  bar.textContent = '';
+  if (!retry) return;
+  const add = (label, action, primary) => {
+    const button = makeButton(primary ? 'primary' : '', () => { if (!tooSoon()) action(); });
+    button.textContent = label;
+    bar.append(button);
+  };
+  const forwardLabel = retry.pos === retry.queue.length - 1 ? 'ดูสรุป' : 'ข้อถัดไป';
+  if (retry.state === 'wrong') {
+    add('ลองอีกครั้ง', tryAgain, true);
+    add('ดูคำตอบ', showAnswer);
+    add('ข้ามไปก่อน', retryForward);
+  } else if (retry.state === 'input') add('ข้ามไปก่อน', retryForward);
+  else add(forwardLabel, retryForward, true);
+  add('กลับไปหน้าสรุป', showSummary);
 }
 
 function buildKeys() {
@@ -904,7 +1133,15 @@ $('openCard').addEventListener('click', () => {
 });
 $('closeCard').addEventListener('click', () => { $('overlay').hidden = true; });
 $('next').addEventListener('click', next);
-$('again').addEventListener('click', () => { index = 0; showItem(); window.scrollTo(0, 0); });
+$('fix').addEventListener('click', () => { if (!tooSoon()) startRetry(); });
+// the new round starts counting at its first answer; until then the stored recap stays
+$('again').addEventListener('click', () => {
+  if (tooSoon()) return;
+  round = null;
+  index = 0;
+  showItem();
+  window.scrollTo(0, 0);
+});
 document.addEventListener('keydown', (e) => {
   if (!ITEMS.length || !$('overlay').hidden || $('work').hidden) return;
   if (/^[0-9]$/.test(e.key)) press(e.key);
@@ -912,7 +1149,9 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter') {
     e.preventDefault();
     if (e.repeat) return;
-    if (answered) next(); else submit();
+    if (!answered) submit();
+    else if (!retry) next();
+    else if (!tooSoon()) (retry.state === 'wrong' ? tryAgain : retryForward)();
   }
 });
 
@@ -925,8 +1164,11 @@ function showBadData() {
 buildKeys();
 buildExamples();
 buildBondHelp();
-if (ITEMS.length) showItem();
-else showBadData();
+if (!ITEMS.length) showBadData();
+else if (roundIsOver) {
+  $('overlay').hidden = true;
+  showSummary();
+} else showItem();
 // the stage is measured in pixels, so lay it out again when its width changes
 let stageWidth = 0;
 new ResizeObserver(() => {
