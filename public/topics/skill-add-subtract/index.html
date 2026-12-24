@@ -6,27 +6,77 @@
 <title>ชุดเลขบวกลบ</title>
 <link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@600;700&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#F2F7F3; --panel:#fff; --text:#24302b; --line:#d5ded8; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --line:#414a46; } }
+  :root { --bg:#F2F7F3; --panel:#fff; --text:#24302b; --line:#d5ded8; --muted:#55655d; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171a19; --panel:#222725; --text:#eef2f0; --line:#414a46; --muted:#a9b8b0; } }
   body { margin:0; padding:16px; background:var(--bg); color:var(--text); font-family:'Noto Sans Thai',sans-serif; line-height:1.6; }
   main { max-width:520px; margin:0 auto; }
   h1 { font-family:'Kodchasan','Noto Sans Thai',sans-serif; font-size:1.5rem; }
   ul { list-style:none; padding:0; }
+  .status { display:block; font-size:.95rem; color:var(--muted); }
+  .status:empty, #fixable:empty { display:none; }
+  #fixable { font-weight:600; }
   a { display:block; min-height:48px; padding:10px 16px; box-sizing:border-box; background:var(--panel); border:2px solid var(--line); border-radius:12px; color:inherit; text-decoration:none; font:inherit; margin-bottom:8px; }
 </style>
 </head>
 <body>
 <main>
   <h1>ชุดเลขบวกลบ</h1>
+  <p id="fixable"></p>
   <ul>
-    <li><a href="01-add-subtract.html">ชุดเลขบวกลบ หน้า 1</a></li>
-    <li><a href="02-add-subtract.html">ชุดเลขบวกลบ หน้า 2</a></li>
-    <li><a href="03-add-subtract.html">ชุดเลขบวกลบ หน้า 3</a></li>
-    <li><a href="04-add-subtract.html">ชุดเลขบวกลบ หน้า 4</a></li>
-    <li><a href="05-add-subtract.html">ชุดเลขบวกลบ หน้า 5</a></li>
-    <li><a href="06-add-subtract.html">ชุดเลขบวกลบ หน้า 6</a></li>
-    <li><a href="07-add-subtract.html">ชุดเลขบวกลบ หน้า 7</a></li>
+    <li><a href="01-add-subtract.html" data-page="P1" data-total="30">ชุดเลขบวกลบ หน้า 1<span class="status"></span></a></li>
+    <li><a href="02-add-subtract.html" data-page="P2" data-total="30">ชุดเลขบวกลบ หน้า 2<span class="status"></span></a></li>
+    <li><a href="03-add-subtract.html" data-page="P3" data-total="30">ชุดเลขบวกลบ หน้า 3<span class="status"></span></a></li>
+    <li><a href="04-add-subtract.html" data-page="P4" data-total="30">ชุดเลขบวกลบ หน้า 4<span class="status"></span></a></li>
+    <li><a href="05-add-subtract.html" data-page="P5" data-total="30">ชุดเลขบวกลบ หน้า 5<span class="status"></span></a></li>
+    <li><a href="06-add-subtract.html" data-page="P6" data-total="30">ชุดเลขบวกลบ หน้า 6<span class="status"></span></a></li>
+    <li><a href="07-add-subtract.html" data-page="P7" data-total="30">ชุดเลขบวกลบ หน้า 7<span class="status"></span></a></li>
   </ul>
 </main>
+<script>
+'use strict';
+// Status of each page's latest round (Lesson Spec REVIEW-01 §3.4). Read-only: the lesson pages own this data.
+// LESSON_VERSION must match the lesson pages; data-total is the number of items in each page's #problems block.
+const LESSON_VERSION = 3;
+
+function latestRound(pageId) {
+  try {
+    const data = JSON.parse(localStorage.getItem('lp:skill-add-subtract:' + pageId));
+    const round = data && Array.isArray(data.rounds) ? data.rounds[data.rounds.length - 1] : null;
+    // the pages ignore a round of another version, so it counts as not started here too
+    return round && round.lessonVersion === LESSON_VERSION && round.items.length ? round : null;
+  } catch (e) {
+    console.warn('storage unavailable', e);
+    return null;
+  }
+}
+
+function pageStatus(round, total) {
+  const done = round.items.length;
+  const lastPosition = Number(round.items[done - 1].itemId.split('-')[1]);
+  if (!round.finishedAt && lastPosition < total) return { text: `ทำแล้ว ${done} จาก ${total} ข้อ`, wrong: 0 };
+  const retries = round.retries || [];
+  const wrong = round.items.filter(
+    (item) => !item.isCorrect && !retries.some((r) => r.itemId === item.itemId && r.isCorrect),
+  ).length;
+  return { text: wrong ? `ถูก ${done - wrong} จาก ${done} · ผิด ${wrong}` : `ถูกครบ ${done} ข้อ ✓`, wrong };
+}
+
+function render() {
+  let answers = 0;
+  let pages = 0;
+  document.querySelectorAll('a[data-page]').forEach((link) => {
+    const round = latestRound(link.dataset.page);
+    const status = round ? pageStatus(round, Number(link.dataset.total)) : { text: '', wrong: 0 };
+    link.querySelector('.status').textContent = status.text;
+    answers += status.wrong;
+    if (status.wrong) pages += 1;
+  });
+  document.getElementById('fixable').textContent = answers ? `มีข้อที่แก้ได้ ${answers} ข้อ ใน ${pages} หน้า` : '';
+}
+
+// render now, without waiting for fonts, and again when the child comes back with the Back button
+render();
+window.addEventListener('pageshow', render);
+</script>
 </body>
 </html>
