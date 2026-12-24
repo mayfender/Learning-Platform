@@ -87,7 +87,9 @@
     <button id="openCard" type="button">ดูการ์ดตัวอย่าง</button>
   </header>
 
-  <main id="work">
+  <p class="panel hint" id="loadError" role="alert" hidden>เปิดโจทย์ไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง</p>
+
+  <main id="work" hidden>
     <section class="panel" id="list" aria-label="โจทย์"></section>
     <div class="dock">
       <div id="notice" aria-live="polite"></div>
@@ -97,7 +99,7 @@
   </main>
 
   <main id="done" class="panel done" hidden>
-    <h2>ครบ 30 ข้อแล้ว</h2>
+    <h2 id="doneTitle"></h2>
     <p><button type="button" id="again">ทำอีกรอบ</button> <a href="index.html">หน้ารวม</a></p>
   </main>
 </div>
@@ -114,22 +116,15 @@
 'use strict';
 const PAGE_ID = 'P3';
 const EXAMPLE_KEYS = ["8+5","38+5","13-8","43-8"];
-// Items from Lesson Spec SKL-AS-01 table 5: [a, operator, b, answer], one array per displayed group.
-const GROUPS = [
-  [[8,"+",6,14],[48,"+",6,54],[54,"-",6,48],[46,"+",8,54],[54,"-",8,46]],
-  [[12,"-",7,5],[62,"-",7,55],[57,"+",5,62],[62,"-",5,57],[55,"+",7,62]],
-  [[17,"-",9,8],[28,"+",9,37],[37,"-",9,28],[29,"+",8,37],[37,"-",8,29]],
-  [[7,"+",4,11],[81,"-",4,77],[77,"+",4,81],[81,"-",7,74],[74,"+",7,81]],
-  [[9,"+",3,12],[26,"-",7,19],[78,"+",5,83],[11,"-",2,9],[66,"+",6,72]],
-  [[34,"-",5,29],[88,"+",8,96],[75,"-",9,66],[37,"+",7,44],[93,"-",6,87]],
-];
+// Items from Lesson Spec SKL-AS-01 table 5, editable in problems/ (format: problems/README.md)
+const PROBLEMS_URL = 'problems/' + PAGE_ID.toLowerCase() + '.json';
 
 const LESSON_ID = 'SKL-AS-01';
 const LESSON_VERSION = 3;
 // Same Apps Script webhook as ADD-05
 const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
 const STORAGE_KEY = 'lp:skill-add-subtract:' + PAGE_ID;
-const ITEMS = GROUPS.flatMap((group, g) => group.map(([a, op, b, answer]) => ({ a, op, b, answer, group: g })));
+let ITEMS = []; // filled by loadProblems()
 
 const EXAMPLES = {
   '8+5': { title: '8 + 5', steps: [['ครบ 10', '8 + 2 = 10'], ['เหลือ', '5 ใช้ไป 2 เหลือ 3'], ['รวม', '10 + 3 = 13']] },
@@ -178,9 +173,35 @@ function sendToGoogleSheet(payload) {
 
 const data = loadData();
 data.lessonVersion = LESSON_VERSION;
-let round = data.rounds[data.rounds.length - 1];
-if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
-let index = round ? round.items.length : 0;
+let round = null;
+let index = 0;
+
+/* ---------- problems ---------- */
+/* A typo in a hand edited file must not reach the child as a wrong answer key. */
+function toItems(file) {
+  const items = file.groups.flatMap((group, g) => group.map(({ id, a, op, b, answer }) => {
+    const whole = [a, b, answer].every((n) => Number.isInteger(n) && n >= 0);
+    if (!whole || (op !== '+' && op !== '-') || (op === '+' ? a + b : a - b) !== answer) throw new Error(`check item ${id}: ${a} ${op} ${b} = ${answer}`);
+    return { a, op, b, answer, group: g };
+  }));
+  if (!items.length) throw new Error('no items');
+  return items;
+}
+
+async function loadProblems() {
+  const response = await fetch(PROBLEMS_URL, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`${PROBLEMS_URL}: HTTP ${response.status}`);
+  return toItems(await response.json());
+}
+
+function start(items) {
+  ITEMS = items;
+  round = data.rounds[data.rounds.length - 1];
+  if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
+  index = round ? round.items.length : 0;
+  $('doneTitle').textContent = `ครบ ${ITEMS.length} ข้อแล้ว`;
+  showItem();
+}
 
 /* ---------- number bonds (Lesson Spec SKL-AS-02) ---------- */
 const MAX_SPLITS = 4; // per number in the question
@@ -827,7 +848,6 @@ document.addEventListener('keydown', (e) => {
 buildKeys();
 buildExamples();
 buildBondHelp();
-showItem();
 // the stage is measured in pixels, so lay it out again when its width changes
 let stageWidth = 0;
 new ResizeObserver(() => {
@@ -836,6 +856,11 @@ new ResizeObserver(() => {
   fresh = true;
   layout();
 }).observe(stage);
+loadProblems().then(start).catch((err) => {
+  console.error('cannot load problems:', err);
+  $('overlay').hidden = true;
+  $('loadError').hidden = false;
+});
 </script>
 </body>
 </html>
