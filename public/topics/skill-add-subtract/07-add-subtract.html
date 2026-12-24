@@ -10,7 +10,7 @@
   - id: ป้ายไว้อ่าน (หน้า-ลำดับข้อ) ผลที่บันทึกนับเลขข้อจากลำดับในบล็อก ไม่ได้อ่านจาก id
   - a, b: ตัวเลขในโจทย์    op: "+" หรือ "-"    answer: เฉลย
   ก่อนบันทึก
-  - หน้านี้ไม่ได้ตรวจเฉลยให้ ตรวจ answer ให้ตรงกับ a op b เอง
+  - หน้านี้ตรวจตอนเปิดว่า answer ตรงกับ a op b ข้อที่ไม่ตรงจะไม่รับคำตอบ (ดูรายละเอียดใน console)
   - ระวังจุลภาค: ขาดหรือเกินท้ายรายการ หน้าจะไม่แสดงโจทย์
   - เมื่อแก้โจทย์ ให้เพิ่มเลข LESSON_VERSION ในสคริปต์ด้านล่าง
   - ถ้าจำนวนข้อไม่ใช่ 30 ให้แก้ข้อความ "ครบ 30 ข้อแล้ว" ด้วย
@@ -172,15 +172,37 @@
 'use strict';
 const PAGE_ID = 'P7';
 const EXAMPLE_KEYS = ["38+25","13-8","63-25","68-25"];
-// Items from Lesson Spec SKL-AS-01 table 5, kept in the #problems block at the top of this file
-const GROUPS = JSON.parse(document.getElementById('problems').textContent).groups;
+// Shown to the child when the #problems data is wrong (temporary wording, not yet approved by the Designer)
+const BAD_DATA_TEXT = 'ข้อนี้มีปัญหา กรุณาแจ้งคุณพ่อ';
 
 const LESSON_ID = 'SKL-AS-01';
 const LESSON_VERSION = 3;
 // Same Apps Script webhook as ADD-05
 const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyzOTN5FfhWm4Q34Y1aydpwu53YIjftE3xXowo4QQc1Rmmt2GycrFPpJaMWtY-L-2ny/exec';
 const STORAGE_KEY = 'lp:skill-add-subtract:' + PAGE_ID;
-const ITEMS = GROUPS.flatMap((group, g) => group.map(({ a, op, b, answer }) => ({ a, op, b, answer, group: g })));
+
+// Items from Lesson Spec SKL-AS-01 table 5, kept in the #problems block at the top of this file
+function isAnswerRight({ a, op, b, answer }) {
+  if (![a, b, answer].every(Number.isInteger)) return false;
+  return (op === '+' && answer === a + b) || (op === '-' && answer === a - b);
+}
+function loadItems() {
+  try {
+    const { groups } = JSON.parse(document.getElementById('problems').textContent);
+    const list = groups.flatMap((group, g) =>
+      group.map(({ id, a, op, b, answer }) => ({ a, op, b, answer, group: g, bad: !isAnswerRight({ a, op, b, answer }), id })),
+    );
+    if (!list.length) throw new Error('no problems in the block');
+    list.filter((item) => item.bad).forEach((item) =>
+      console.error(`[${PAGE_ID}] wrong answer in item ${item.id}: ${item.a} ${item.op} ${item.b}, answer ${JSON.stringify(item.answer)}`),
+    );
+    return list;
+  } catch (e) {
+    console.error(`[${PAGE_ID}] cannot read the #problems block:`, e);
+    return [];
+  }
+}
+const ITEMS = loadItems();
 
 const EXAMPLES = {
   '8+5': { title: '8 + 5', steps: [['ครบ 10', '8 + 2 = 10'], ['เหลือ', '5 ใช้ไป 2 เหลือ 3'], ['รวม', '10 + 3 = 13']] },
@@ -230,8 +252,15 @@ function sendToGoogleSheet(payload) {
 const data = loadData();
 data.lessonVersion = LESSON_VERSION;
 let round = data.rounds[data.rounds.length - 1];
-if (round && (round.items.length >= ITEMS.length || round.lessonVersion !== LESSON_VERSION)) round = null;
-let index = round ? round.items.length : 0;
+if (round && round.lessonVersion !== LESSON_VERSION) round = null;
+// a record's position comes from its itemId, because items with a wrong answer leave no record
+const recordIndex = (record) => Number(record.itemId.split('-')[1]) - 1;
+let index = round && round.items.length ? recordIndex(round.items[round.items.length - 1]) + 1 : 0;
+const hasAnswerableFrom = (start) => ITEMS.slice(start).some((item) => !item.bad);
+if (round && !hasAnswerableFrom(index)) {
+  round = null;
+  index = 0;
+}
 
 /* ---------- number bonds (Lesson Spec SKL-AS-02) ---------- */
 const MAX_SPLITS = 4; // per number in the question
@@ -664,9 +693,14 @@ function renderList() {
   box.textContent = '';
   ITEMS.forEach((item, i) => {
     if (item.group !== ITEMS[index].group) return;
-    const done = round && round.items[i];
+    const done = !item.bad && round && round.items.find((record) => recordIndex(record) === i);
     if (i === index) {
       const current = el('div', 'current');
+      if (item.bad) {
+        current.append(el('div', 'problem', `${text(item)} = ?`), el('p', 'notice', BAD_DATA_TEXT));
+        box.append(current);
+        return;
+      }
       const below = el('div', 'hint', HINT_TEXT);
       below.id = 'below';
       current.append(stage, below);
@@ -700,6 +734,11 @@ function showItem() {
   fresh = true;
   $('work').hidden = false;
   $('done').hidden = true;
+  // no answering on an item with a wrong answer: only "next" is offered
+  if (item.bad) {
+    answered = true;
+    answeredAt = Date.now();
+  }
   renderList();
   update();
 }
@@ -742,7 +781,7 @@ function submit() {
     bonds: bondRecords(),
   };
   round.items.push(record);
-  if (round.items.length === ITEMS.length) round.finishedAt = now;
+  if (!hasAnswerableFrom(index + 1)) round.finishedAt = now;
   saveData();
   sendToGoogleSheet({
     lessonId: LESSON_ID,
@@ -865,7 +904,7 @@ $('closeCard').addEventListener('click', () => { $('overlay').hidden = true; });
 $('next').addEventListener('click', next);
 $('again').addEventListener('click', () => { index = 0; showItem(); window.scrollTo(0, 0); });
 document.addEventListener('keydown', (e) => {
-  if (!$('overlay').hidden || $('work').hidden) return;
+  if (!ITEMS.length || !$('overlay').hidden || $('work').hidden) return;
   if (/^[0-9]$/.test(e.key)) press(e.key);
   else if (e.key === 'Backspace') press('del');
   else if (e.key === 'Enter') {
@@ -875,10 +914,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+function showBadData() {
+  ['overlay', 'openCard', 'progress'].forEach((id) => { $(id).hidden = true; });
+  $('work').textContent = '';
+  $('work').append(el('p', 'panel notice', BAD_DATA_TEXT));
+}
+
 buildKeys();
 buildExamples();
 buildBondHelp();
-showItem();
+if (ITEMS.length) showItem();
+else showBadData();
 // the stage is measured in pixels, so lay it out again when its width changes
 let stageWidth = 0;
 new ResizeObserver(() => {
